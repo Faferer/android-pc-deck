@@ -1,0 +1,19 @@
+{
+  "web_content.home_url": "http://127.0.0.1:8090/",
+  "web_content.enable_content_blocking": false,
+  "web_browsing.allow_pull_to_refresh": false,
+  "web_browsing.allow_default_long_press": false,
+  "web_browsing.allow_link_long_press_context_menu": false,
+  "web_lifecycle.refresh_on_network_available": "ALWAYS",
+  "web_lifecycle.refresh_on_loading_error_interval_seconds": 3,
+  "web_lifecycle.refresh_on_screen_wake": true,
+  "appearance.theme": "DARK",
+  "appearance.floating_toolbar_mode": "HIDDEN",
+  "appearance.webview_inset": "NONE",
+  "appearance.immersive_mode": "ALWAYS_ON",
+  "appearance.address_bar_mode": "HIDDEN",
+  "appearance.show_loading_progress_bar": false,
+  "device.keep_screen_on": true,
+  "device.rotation": "ROTATION_90",
+  "js_scripts.enable_vibration_api": true
+}

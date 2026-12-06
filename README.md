@@ -1,0 +1,88 @@
+# Android PC Deck — Мониторинг ПК + Макропад по USB (ADB)
+
+100% бесплатный и полностью open-source комбайн без подписок, триалов и облака: превращает старый Android-смартфон (подключённый к ПК по обычному USB-кабелю через `adb reverse`) в полноэкранную **SensorPanel** и **StreamDeck / Макропад**.
+
+> Создано и протестировано на OnePlus Nord CE 5G (LineageOS 24 / Android 17, 2400×1080) + Windows 11 (`Ryzen 7 9800X3D`, `RTX 4080`, `ASRock X870`).
+
+---
+
+## Для чего это годится
+
+- **Настольная док-станция 24/7 у монитора:** телефон всегда на проводе (питание + данные по одному USB-кабелю без нагрузки на Wi-Fi).
+- **Мониторинг железа в реальном времени (1 Гц):** CPU (общая загрузка, по потокам, `Tctl/Tdie`, `CCD1`, питание, частота), GPU (загрузка, `Core`/`Hot Spot`/`Memory Junction`, питание, частоты, VRAM, кулеры), RAM и DIMM-температуры, диски (S.M.A.R.T., температура, ресурс Life %, чтение/запись), сеть, обороты вентиляторов платы и живые процессы.
+- **Игровой режим с реальным FPS (ETW):** текущий **FPS**, **1% Low**, **0.1% Low**, **Frametime (ms)** и имя активного приложения/API (`DX12`, `Vulkan`, `DXGI`) через **Intel PresentMon** — работает без оверлеев вроде RTSS.
+- **Сенсорный макропад (StreamDeck):** 18 настраиваемых кнопок с группами, виброоткликом (`navigator.vibrate`), живым ползунком громкости Windows, системным mute микрофона, запуском умного калькулятора с конвертером валют **Qalculate!**, скриншотами, ножницами и выключением монитора в 1 тап.
+
+---
+
+## Основные возможности
+
+- **Настоящий Fullscreen (Kiosk):** работает внутри **Webview Kiosk** без адресной строки Chrome, статус-бара и кнопок навигации Android, с удержанием экрана включённым и автопереподключением.
+- **Круговой горизонтальный свайп:** страницы пролистываются по кругу без тупиков (`Обзор ↔ Железо ↔ Диски и Сеть ↔ Процессы ↔ Макропад ↔ Обзор`).
+- **3 переключаемых стиля вкладки «Обзор»** (сохраняются в `localStorage`):
+  1. **Стандарт** — CPU (график + 16 потоков) + GPU (график + VRAM) + RAM + Сеть + Система.
+  2. **Игровой (FPS)** — без сети и лишних процессов: крупный блок **FPS / 1% / 0.1% Low / Frametime** + график FPS + CPU/GPU загрузки и температуры + VRAM + RAM + самый горячий SSD.
+  3. **Кольца** — 4 крупных круговых индикатора (`CPU`, `GPU`, `RAM`, `VRAM`) + сводка ключевых температур, FPS и реальных оборотов кулеров (`RPM`).
+- **Честная фильтрация датчиков во вкладке «Железо»:** убраны залипающие PWM-регистры (`50%` на `Nuvoton NCT6686D`), неподключённые/зависшие пины (`-40°C`, `PCIe x1`, `M2 #1`), некорректные делители напряжений (`+12V = 40.32V`) и скачущие системные счётчики `D3D *`. Показываются только живые, проверенные датчики и реальные RPM вентиляторов.
+- **Без перезапуска при настройке макросов:** изменения в `macro-actions.json` подхватываются автоматически.
+
+---
+
+## Что откуда взято и на чём базируется (Credits & Inspiration)
+
+Проект не пытается заново изобретать драйверы и системные утилиты — он объединяет проверенные open-source компоненты и лучшие UX-идеи сообщества:
+
+### Внешние open-source компоненты
+| Компонент | Автор / Репозиторий | Лицензия | Зачем используется |
+|---|---|---|---|
+| **LibreHardwareMonitorLib** | [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | MPL-2.0 | Чтение аппаратных сенсоров CPU, GPU, RAM, SuperIO, NVMe/SATA и сети на Windows (включая `PawnIOLib` для Ryzen). |
+| **Intel PresentMon** | [GameTechDev/PresentMon](https://github.com/GameTechDev/PresentMon) | MIT | Захват ETW-событий кадров на Windows и расчёт реального **FPS**, **1% Low**, **0.1% Low** и **Frametime** без оверлеев. |
+| **Webview Kiosk** | [nktnet1/webview-kiosk](https://github.com/nktnet1/webview-kiosk) | AGPL-3.0 | Полноэкранный Android-клиент поверх Chromium WebView с Immersive Mode, блокировкой ориентации и `Keep Screen On`. |
+| **Qalculate!** | [Qalculate/qalculate-qt](https://github.com/Qalculate/qalculate-qt) | GPL-2.0+ | Умный калькулятор с естественным вводом формул, конвертером валют и единиц измерения (заменяет стоковый Windows Calculator в макропаде). |
+
+### Идеи UX и архитектуры из GitHub-проектов
+- **[SpareScreen](https://github.com/gustacassel/SpareScreen)** — идея вывода живой таблицы топ-процессов (CPU/RAM) и веб-телеметрии поверх LibreHardwareMonitor на старый смартфон.
+- **[MoBro (ModBros)](https://github.com/ModBros)** и **[InfoPanel](https://github.com/habibrehmansg/infopanel)** — концепция переключаемых тем/режимов обзора (карточки со спарклайнами, отдельный игровой FPS-вид, кольцевые индикаторы).
+- **[TilePad](https://github.com/TilePad/tilepad-desktop)** и **[DroidDeck](https://github.com/ggfto/DroidDeck)** — тактильный StreamDeck по USB/ADB с группировкой кнопок, цветовой кодировкой и ползунком громкости.
+- **[Hardware-status-on-mobile](https://github.com/CrisWorking/Hardware-status-on-mobile)** и **[LibreHardwareMonitor-custom-web-templates](https://github.com/jarekmachaj/LibreHardwareMonitor-custom-web-templates)** — подходы к компактной горизонтальной вёрстке под экраны смартфонов.
+
+---
+
+## Структура репозитория
+
+- `SensorServer/` — исходный код C#-сервера (`SensorServer.cs`), веб-интерфейс (`index.html`, `macro.html`), PWA-манифест (`manifest.json`, `sw.js`, `icon.svg`) и дефолтный конфиг кнопок (`macro-actions.json`).
+- `startup/` — скрипты сборки, запуска с повышенными правами (нужны LHM и PresentMon) и USB-watchdog (`rebuild.cmd`, `elevate.cmd`, `elevate.ps1`, `watchdog.ps1`, `start-watchdog.vbs`).
+- `apk/kiosk-settings.json` — готовый JSON-пресет настроек для **Webview Kiosk** (тёмная тема, скрытая адресная строка, `ALWAYS_ON` immersive, ландшафт `ROTATION_90`, `keep_screen_on`, вибрация).
+
+---
+
+## Быстрый старт
+
+1. **Зависимости на ПК** (кладутся в локальные папки, в git не коммитятся):
+   - Скачайте релиз [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) и распакуйте в `LibreHardwareMonitor\`.
+   - Скачайте `PresentMon-*-x64.exe` из [PresentMon Releases](https://github.com/GameTechDev/PresentMon/releases) и положите как `LibreHardwareMonitor\PresentMon.exe`.
+   - *(Опционально для кнопки калькулятора)* Распакуйте портативный [Qalculate!](https://github.com/Qalculate/qalculate-qt/releases) в `Qalculate\qalculate\qalculate-qt.exe`.
+   - Установите [Android Platform Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools) (в скриптах по умолчанию `E:\Android\platform-tools\adb.exe`).
+
+2. **Сборка и автозапуск на Windows:**
+   - Запустите `startup\elevate.cmd` (создаст задачу планировщика `"PC Monitor Sensors"` с правами администратора — нужно для датчиков CPU и ETW PresentMon).
+   - Соберите и перезапустите сервер: `startup\rebuild.cmd`.
+   - Запустите `startup\start-watchdog.vbs` — он следит за сервером и автоматически пробрасывает `adb reverse tcp:8090 tcp:8090` при подключении телефона.
+
+3. **Настройка Android-телефона:**
+   - Включите **Отладку по USB** (и при желании *Не выключать экран при зарядке*: `adb shell settings put global stay_on_while_plugged_in 7`).
+   - Установите APK **Webview Kiosk** с [GitHub Releases](https://github.com/nktnet1/webview-kiosk/releases).
+   - На Android 17+ разрешите локальную сеть: `adb shell pm grant uk.nktnet.webviewkiosk android.permission.ACCESS_LOCAL_NETWORK`.
+   - Загрузите `apk/kiosk-settings.json` на телефон и импортируйте его в **Webview Kiosk → Settings → Import** (или откройте `http://127.0.0.1:8090/` и нажмите **Lock** в меню).
+
+---
+
+## Настройка кнопок макропада (`macro-actions.json`)
+
+Пример элементов:
+- `"kind": "key"` — эмуляция комбинаций клавиш (`"Win+Shift+S"`, `"MediaPlayPause"`, `"Win+V"`, `"Ctrl+Shift+M"`, `"F13"` и т.д.);
+- `"kind": "run"` — запуск программ и URI (`"taskmgr.exe"`, `"ms-settings:apps-volume"`, `"E:\\Android\\tools\\Qalculate\\qalculate\\qalculate-qt.exe"`);
+- `"kind": "cmd"` — скрытый запуск консольной команды;
+- `"kind": "vol"` / `"mic"` — управление громкостью и системным mute микрофона через CoreAudio;
+- `"kind": "monoff"` — мгновенное выключение монитора ПК без ухода в сон (`SC_MONITORPOWER`);
+- `"kind": "screenshot"` / `"lock"` / `"sleep"`.

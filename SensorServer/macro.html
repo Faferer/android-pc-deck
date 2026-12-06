@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>PC Pad</title>
+<style>
+:root{
+  --bg:#0b0f14; --card:#121922; --line:#1d2937; --txt:#e7eef7;
+  --dim:#7f92a7; --accent:#39d98a; --accent2:#4aa8ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,Roboto,"Segoe UI",system-ui,sans-serif}
+body{padding:14px 14px 28px;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:14px;letter-spacing:.2em;text-transform:uppercase;margin:0;color:var(--dim);font-weight:600}
+.tabs{display:flex;gap:6px;background:#101822;border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs a{font-size:12px;color:var(--dim);text-decoration:none;padding:6px 12px;border-radius:9px;font-weight:600}
+.tabs a.on{background:#1c2836;color:var(--txt)}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.btn{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card);
+  color:var(--txt);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:7px;min-height:96px;font:inherit;cursor:pointer;
+  transition:transform .08s ease, background .15s ease, border-color .15s ease}
+.btn:active{transform:scale(.96);border-color:var(--accent2)}
+.btn .ico{font-size:26px;line-height:1}
+.btn .lbl{font-size:11.5px;line-height:1.25;text-align:center;color:#cfdbe8;font-weight:600}
+.btn.done{border-color:var(--accent)}
+.btn.err{border-color:#ff5c5c}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+  background:#16212e;border:1px solid var(--line);color:var(--txt);padding:10px 16px;
+  border-radius:12px;font-size:12.5px;opacity:0;transition:.25s;pointer-events:none;
+  max-width:80vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:#7a2b2b}
+footer{margin-top:16px;text-align:center;color:#465666;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PC Pad</h1>
+  <nav class="tabs">
+    <a href="/">Датчики</a>
+    <a href="/macro" class="on">Макросы</a>
+  </nav>
+</header>
+<div id="grid" class="grid"></div>
+<footer>PC Monitor · 127.0.0.1:8090</footer>
+<div id="toast"></div>
+<script>
+const grid = document.getElementById('grid');
+const toast = document.getElementById('toast');
+let hideTimer = null;
+function showToast(text, bad){
+  toast.textContent = text;
+  toast.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { toast.className = ''; }, 1600);
+}
+async function load(){
+  try {
+    const r = await fetch('/api/actions', {cache:'no-store'});
+    const list = await r.json();
+    grid.innerHTML = '';
+    for (const a of list) {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.innerHTML = '<span class="ico">' + a.icon + '</span><span class="lbl"></span>';
+      b.querySelector('.lbl').textContent = a.label;
+      b.addEventListener('click', () => run(a, b));
+      grid.appendChild(b);
+    }
+  } catch (e) {
+    grid.innerHTML = '<div style="color:#7f92a7">нет связи с ПК</div>';
+  }
+}
+async function run(a, el){
+  if (a.kind === 'nav') { location.href = a.arg || '/'; return; }
+  try {
+    const r = await fetch('/api/action', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({id: a.id})
+    });
+    const res = await r.json();
+    if (res.ok) {
+      el.classList.add('done');
+      setTimeout(() => el.classList.remove('done'), 260);
+      showToast(a.label + ' — готово');
+    } else {
+      el.classList.add('err');
+      setTimeout(() => el.classList.remove('err'), 900);
+      showToast('Ошибка: ' + (res.error || 'неизвестно'), true);
+    }
+  } catch (e) {
+    showToast('Нет связи с ПК', true);
+  }
+}
+load();
+</script>
+</body>
+</html>

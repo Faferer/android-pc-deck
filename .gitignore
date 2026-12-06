@@ -1,0 +1,14 @@
+# Third-party binaries, runtime artifacts, logs
+LibreHardwareMonitor/
+Qalculate/
+apk/*.apk
+apk/*.zip
+startup/*.log
+startup/elevate-result.txt
+startup/.building
+*.exe
+*.dll
+*.pdb
+*.zip
+*.apk
+*.png

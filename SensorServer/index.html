@@ -1,0 +1,1154 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>PC Deck</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070b10;
+  --panel:#0e151f;
+  --panel2:#0a1018;
+  --line:#1b2838;
+  --line2:#283b52;
+  --txt:#e8f0f8;
+  --dim:#7d93ab;
+  --ok:#34d399;
+  --cyan:#38bdf8;
+  --warn:#fbbf24;
+  --hot:#f87171;
+  --purple:#a78bfa;
+  accent-color:var(--cyan);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100dvh;width:100dvw;margin:0;overflow:hidden;overscroll-behavior:none;
+  background:var(--bg);color:var(--txt);
+  font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+body{
+  display:flex;flex-direction:column;
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* Header */
+header{
+  flex:0 0 36px;height:36px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#0c131c,#080d14);
+}
+.h-left{display:flex;align-items:center;gap:7px;min-width:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:0 0 auto;transition:background .25s}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.host{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);white-space:nowrap}
+.uptime{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.uptime{display:none}}
+
+.tabs{
+  display:flex;align-items:center;gap:3px;min-width:0;
+  background:#0a1017;border:1px solid var(--line);border-radius:9px;padding:2px;
+}
+.tabs button{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--dim);
+  font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;
+  cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
+}
+.tabs button.on,.tabs button[aria-current="page"]{
+  background:#162434;border-color:var(--line2);color:var(--txt);
+}
+
+.h-right{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.pill-btn{
+  appearance:none;border:1px solid var(--line);background:#0f1722;color:var(--txt);
+  font:inherit;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+  padding:3px 7px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:4px;
+}
+.pill-btn:active{transform:scale(.95)}
+.pill-btn.muted-on{border-color:#692c2c;color:var(--hot);background:#231114}
+.clock{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:50px;text-align:right}
+
+/* Circular horizontal pager */
+.pager{
+  flex:1 1 auto;min-height:0;
+  display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.pager::-webkit-scrollbar{display:none}
+.page{
+  flex:0 0 100%;width:100%;height:100%;
+  scroll-snap-align:start;scroll-snap-stop:always;
+  overflow-y:auto;overflow-x:hidden;
+  padding:6px 9px 7px;
+  scrollbar-width:thin;scrollbar-color:#26384d transparent;
+  content-visibility:auto;contain-intrinsic-size:auto 900px auto 380px;
+}
+@supports not (content-visibility:auto){
+  .page{contain:layout style paint}
+}
+.page.fit{overflow:hidden;display:flex;flex-direction:column}
+
+/* Overview Style Bar */
+.ov-bar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:5px;
+}
+.style-pills{
+  display:inline-flex;gap:3px;background:#0a1018;border:1px solid var(--line);border-radius:8px;padding:2px;
+}
+.style-pills button{
+  appearance:none;border:1px solid transparent;background:transparent;color:var(--dim);
+  font:inherit;font-size:10px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:6px;cursor:pointer;
+}
+.style-pills button.on{background:#152536;border-color:var(--cyan);color:var(--txt)}
+.fps-mini{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fps-mini b{color:var(--ok)}
+
+/* Grids */
+.ov-grid{
+  flex:1 1 auto;min-height:0;
+  display:grid;gap:7px;
+  grid-template-columns:1.15fr 1.15fr 0.95fr;
+  grid-template-rows:minmax(0,1fr);
+}
+.ov-grid.fps-mode{
+  grid-template-columns:1.15fr 1.1fr 0.95fr;
+}
+.ov-gauges-wrap{
+  flex:1 1 auto;min-height:0;
+  display:flex;flex-direction:column;gap:7px;
+}
+.gauges-top{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
+}
+.gauges-bot{
+  flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:7px;
+}
+@media(max-width:740px){
+  .page.fit{overflow-y:auto}
+  .ov-grid,.ov-grid.fps-mode,.gauges-top,.gauges-bot{grid-template-columns:1fr;grid-template-rows:auto}
+}
+
+.col-stack{display:flex;flex-direction:column;gap:6px;min-height:0}
+
+.card{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:11px;
+  padding:7px 9px;min-width:0;display:flex;flex-direction:column;
+  content-visibility:auto;contain-intrinsic-size:auto 260px auto 150px;
+}
+@supports not (content-visibility:auto){
+  .card{contain:layout style paint}
+}
+.card.grow{flex:1 1 0;min-height:0}
+
+.c-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.c-title{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.badge{
+  font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  padding:1px 6px;border-radius:6px;background:#132030;border:1px solid var(--line);color:var(--ok);
+  white-space:nowrap;
+}
+.badge.warn{color:var(--warn);border-color:#4d3b14;background:#241c0a}
+.badge.hot{color:var(--hot);border-color:#572020;background:#271010}
+.badge.cyan{color:var(--cyan);border-color:#173d57;background:#0c2030}
+
+.hero-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.big{font-size:clamp(24px,3.2vw,34px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:12px;color:var(--dim);font-weight:600;margin-left:2px}
+.hero-sub{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+
+.spark-wrap{width:100%;height:50px;margin:4px 0 5px;position:relative;flex:1 1 46px;min-height:38px;max-height:84px}
+.spark-wrap svg{width:100%;height:100%;display:block;overflow:visible}
+
+.bar{height:5px;border-radius:3px;background:#162230;overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--ok));transition:width .35s ease}
+.bar.warn i{background:linear-gradient(90deg,var(--cyan),var(--warn))}
+.bar.hot i{background:linear-gradient(90deg,var(--warn),var(--hot))}
+
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px;margin-top:2px}
+.kv{
+  background:#0a1119;border:1px solid #152130;border-radius:7px;
+  padding:4px 7px;display:flex;justify-content:space-between;align-items:baseline;gap:4px;min-width:0;
+}
+.kv span{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kv b{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv b small{font-size:9.5px;color:var(--dim);font-weight:500;margin-left:2px}
+
+.cores-box{margin-top:auto;padding-top:4px}
+.cores-lbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--dim);margin-bottom:3px}
+.cores-bars{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;height:24px;align-items:end}
+.cb{background:#152130;border-radius:2px;height:100%;display:flex;align-items:flex-end;overflow:hidden}
+.cb i{display:block;width:100%;background:linear-gradient(180deg,var(--cyan),var(--ok));border-radius:2px;transition:height .35s ease}
+.cb.warm i{background:linear-gradient(180deg,var(--hot),var(--warn))}
+
+/* Gauge cards (Style 3) */
+.g-card{align-items:center;text-align:center;padding:6px 8px}
+.g-ring{position:relative;width:82px;height:82px;margin:2px 0}
+.g-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.g-ring .g-val{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums;
+}
+.g-ring .g-val b{font-size:18px;font-weight:800;line-height:1}
+.g-ring .g-val span{font-size:9.5px;color:var(--dim);margin-top:2px}
+.g-sub{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:1.5px 0;font-size:11.5px;line-height:1.35}
+.row .k{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row .v small{font-size:9.5px;color:var(--dim);font-weight:500;margin-left:2px}
+
+/* Hardware & Disks/Net grids */
+.hw-cols{display:grid;grid-template-columns:1.05fr 0.95fr;gap:8px;align-items:start}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+@media(max-width:740px){.hw-cols,.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.thread-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
+.t-cell{font-size:10.5px;font-variant-numeric:tabular-nums}
+.t-cell .top{display:flex;justify-content:space-between;color:var(--dim)}
+.t-cell .top b{color:var(--txt)}
+
+table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:3px 4px;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right}
+td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+
+/* Macropad */
+.macro-top{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:6px;flex-wrap:wrap;
+}
+.groups{display:flex;gap:4px;flex-wrap:wrap}
+.gbtn{
+  appearance:none;border:1px solid var(--line);background:#0d151f;color:var(--dim);
+  font:inherit;font-size:10.5px;font-weight:600;padding:4px 9px;border-radius:8px;cursor:pointer;
+}
+.gbtn.on{background:#182738;border-color:var(--cyan);color:var(--txt)}
+.vol-bar{
+  display:flex;align-items:center;gap:7px;background:#0d151f;border:1px solid var(--line);
+  border-radius:9px;padding:3px 9px;
+}
+.vol-bar button{appearance:none;border:0;background:transparent;color:var(--txt);font-size:14px;cursor:pointer;padding:0 2px}
+.vol-bar input[type="range"]{width:120px;margin:0;cursor:pointer}
+.vol-bar span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+
+.macros-grid{
+  flex:1 1 auto;min-height:0;
+  display:grid;gap:6px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);
+}
+@media(max-width:740px){.macros-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.mbtn{
+  appearance:none;border:1px solid var(--line);border-radius:11px;
+  background:linear-gradient(180deg,var(--btn-bg,#121c27),#0b1118);
+  color:var(--txt);font:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:5px 4px;cursor:pointer;min-width:0;min-height:0;position:relative;overflow:hidden;
+  transition:transform .08s ease,border-color .15s ease,filter .15s ease;
+}
+.mbtn:active{transform:scale(.94);filter:brightness(1.22);border-color:var(--cyan)}
+.mbtn .ico{font-size:clamp(20px,2.7vw,26px);line-height:1}
+.mbtn .lbl{
+  font-size:10.5px;line-height:1.15;text-align:center;color:#d6e2ef;font-weight:600;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.mbtn .grp-tag{
+  position:absolute;top:4px;right:6px;font-size:8px;color:var(--dim);opacity:.7;text-transform:uppercase;
+}
+.mbtn.done{border-color:var(--ok);box-shadow:0 0 12px rgba(52,211,153,.28) inset}
+.mbtn.err{border-color:var(--hot);box-shadow:0 0 12px rgba(248,113,113,.3) inset}
+
+#toast{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%) translateY(18px);
+  background:#132030;border:1px solid var(--line2);color:var(--txt);
+  padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;
+  opacity:0;transition:.2s;pointer-events:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.5);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{border-color:var(--hot);color:#ffd2d2}
+.muted{color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-left">
+    <span id="dot" class="dot"></span>
+    <span id="host" class="host">PC DECK</span>
+    <span id="uptime" class="uptime"></span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+  <div class="h-right">
+    <button id="micPill" class="pill-btn" title="Микрофон (вкл/выкл)">🎙️</button>
+    <button id="volPill" class="pill-btn" title="Звук (вкл/выкл)">🔊 <span id="volVal">--%</span></button>
+    <span id="clock" class="clock">--:--:--</span>
+    <button id="fs" class="pill-btn" title="Во весь экран">⛶</button>
+  </div>
+</header>
+
+<main class="pager" id="pager" tabindex="0">
+  <!-- Clone of Page 4 (Macropad) for seamless circular swipe left -->
+  <section class="page fit clone" id="cloneTail" data-slot="0" data-real="4" aria-hidden="true"></section>
+
+  <!-- Real Page 0: Overview (3 switchable styles) -->
+  <section class="page fit" id="p0" data-slot="1" data-real="0">
+    <div class="ov-bar">
+      <div class="style-pills" id="stylePills">
+        <button data-st="standard">Стандарт</button>
+        <button data-st="fps">Игровой (FPS)</button>
+        <button data-st="gauges">Кольца</button>
+      </div>
+      <div class="fps-mini" id="fpsMini">FPS: ожидание 3D</div>
+    </div>
+    <div id="ovHost" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column"></div>
+  </section>
+
+  <!-- Real Page 1: Hardware (cleaned, zero gaps) -->
+  <section class="page" id="p1" data-slot="2" data-real="1">
+    <div class="hw-cols">
+      <div class="col-stack" id="hwLeft"></div>
+      <div class="col-stack" id="hwRight"></div>
+    </div>
+  </section>
+
+  <!-- Real Page 2: Disks & Network -->
+  <section class="page" id="p2" data-slot="3" data-real="2">
+    <div class="grid-3" id="dsGrid"></div>
+  </section>
+
+  <!-- Real Page 3: Processes -->
+  <section class="page" id="p3" data-slot="4" data-real="3">
+    <div class="grid-2" id="procGrid"></div>
+  </section>
+
+  <!-- Real Page 4: Macropad -->
+  <section class="page fit" id="p4" data-slot="5" data-real="4">
+    <div class="macro-top">
+      <div class="groups" id="groups"></div>
+      <div class="vol-bar">
+        <button id="muteBtn" title="Звук">🔊</button>
+        <input id="volRange" type="range" min="0" max="100" value="50" aria-label="Громкость ПК">
+        <span id="volNum">--%</span>
+      </div>
+    </div>
+    <div class="macros-grid" id="mgrid"></div>
+  </section>
+
+  <!-- Clone of Page 0 (Overview) for seamless circular swipe right -->
+  <section class="page fit clone" id="cloneHead" data-slot="6" data-real="0" aria-hidden="true"></section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const TITLES = ['Обзор', 'Железо', 'Диски и Сеть', 'Процессы', 'Макропад'];
+const HIST = { cpu: [], gpu: [], fps: [] };
+const MAX_HIST = 60;
+const pushHist = (arr, val) => {
+  arr.push(Number.isFinite(val) ? val : 0);
+  if (arr.length > MAX_HIST) arr.shift();
+};
+
+let ovStyle = localStorage.getItem('pcdeck_ov_style') || 'standard';
+if (!['standard', 'fps', 'gauges'].includes(ovStyle)) ovStyle = 'standard';
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = v => {
+  if (v === null || v === undefined || Number.isNaN(v)) return '—';
+  if (Math.abs(v) >= 100) return String(Math.round(v));
+  if (Math.abs(v) >= 10) return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  return (Math.round(v * 10) / 10).toFixed(1);
+};
+const fmtRate = bps => {
+  if (bps === null || bps === undefined || bps < 0) return '0 B/s';
+  if (bps >= 1048576) return fmt(bps / 1048576) + ' MB/s';
+  if (bps >= 1024) return fmt(bps / 1024) + ' KB/s';
+  return Math.round(bps) + ' B/s';
+};
+const fmtUptime = sec => {
+  if (!sec || sec < 0) return '';
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  return (d ? d + 'д ' : '') + h + 'ч ' + m + 'м';
+};
+const tempClass = t => (t >= 80 ? 'hot' : t >= 65 ? 'warn' : '');
+const loadClass = l => (l >= 85 ? 'hot' : l >= 65 ? 'warn' : '');
+const fpsClass = f => (f >= 60 ? '' : f >= 35 ? 'warn' : 'hot');
+
+const pick = (hw, type, re, strict = false) => {
+  if (!hw || !hw.sensors) return null;
+  const arr = hw.sensors.filter(s => s.type === type && s.value !== null && s.value !== undefined);
+  if (re) { const m = arr.find(s => re.test(s.name)); if (m) return m; if (strict) return null; }
+  return arr[0] || null;
+};
+
+function sparkSvg(data, maxVal, color, id) {
+  const w = 240, h = 54;
+  const pts = data.length >= 2 ? data : [data[0] || 0, data[0] || 0];
+  const hi = Math.max(maxVal || 100, ...pts, 1);
+  const step = w / (pts.length - 1);
+  const coords = pts.map((v, i) => {
+    const x = (i * step).toFixed(1);
+    const y = (h - 3 - Math.max(0, Math.min(1, v / hi)) * (h - 6)).toFixed(1);
+    return x + ',' + y;
+  });
+  const line = coords.join(' ');
+  const area = `0,${h} ${line} ${w},${h}`;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
+    </linearGradient></defs>
+    <polygon points="${area}" fill="url(#${id})"/>
+    <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function ringSvg(pct, color) {
+  const r = 34, c = 2 * Math.PI * r;
+  const p = Math.max(0, Math.min(100, pct || 0));
+  const off = c * (1 - p / 100);
+  return `<svg viewBox="0 0 82 82">
+    <circle cx="41" cy="41" r="${r}" fill="none" stroke="#162332" stroke-width="7"/>
+    <circle cx="41" cy="41" r="${r}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+  </svg>`;
+}
+
+function extractMetrics(d) {
+  const hws = d.hardware || [];
+  const sys = d.sys || {};
+  const fps = sys.fps || {};
+  const cpu = hws.find(h => h.type === 'Cpu');
+  const gpu = hws.find(h => h.type === 'GpuNvidia') || hws.find(h => h.type === 'GpuAmd' && !/Radeon\(TM\) Graphics/i.test(h.name)) || hws.find(h => /^Gpu/.test(h.type));
+  const sio = hws.find(h => h.type === 'SuperIO');
+  const memTotal = hws.find(h => h.type === 'Memory' && /^Total Memory$/i.test(h.name));
+  const dimms = hws.filter(h => h.type === 'Memory' && !/Memory$/i.test(h.name));
+  const nets = hws.filter(h => h.type === 'Network' && h.sensors.some(s => s.type === 'Throughput' && s.value > 0));
+  const primaryNet = nets.find(n => /^Ethernet$/i.test(n.name)) || nets[0] || hws.find(h => h.type === 'Network' && /^Ethernet/i.test(h.name));
+  const disks = hws.filter(h => h.type === 'Storage');
+
+  const cLoad = pick(cpu, 'Load', /^CPU Total$/i);
+  const cMax = pick(cpu, 'Load', /Core Max/i, true);
+  const cTemp = pick(cpu, 'Temperature', /Tctl\/Tdie|Package/i);
+  const cCcd = pick(cpu, 'Temperature', /CCD1/i, true);
+  const cPow = pick(cpu, 'Power', /^Package$/i, true);
+  const cClk = pick(cpu, 'Clock', /Cores \(Average\)/i, true) || pick(cpu, 'Clock', /Core #1$/i, true);
+  const threads = cpu ? cpu.sensors.filter(s => s.type === 'Load' && /^CPU Core #\d+$/i.test(s.name)) : [];
+
+  const gLoad = pick(gpu, 'Load', /^GPU Core$/i);
+  const gTemp = pick(gpu, 'Temperature', /^GPU Core$/i);
+  const gHot = pick(gpu, 'Temperature', /Hot Spot/i, true);
+  const gMemT = pick(gpu, 'Temperature', /Memory Junction/i, true);
+  const gPow = pick(gpu, 'Power', /GPU Package|Power/i, true);
+  const gClk = pick(gpu, 'Clock', /^GPU Core$/i, true);
+  const gMemClk = pick(gpu, 'Clock', /^GPU Memory$/i, true);
+  const gFan1 = pick(gpu, 'Fan', /Fan 1/i, true);
+  const gFan2 = pick(gpu, 'Fan', /Fan 2/i, true);
+  const vUsed = pick(gpu, 'SmallData', /^GPU Memory Used$/i, true) || pick(gpu, 'SmallData', /D3D Dedicated Memory Used/i, true);
+  const vTot = pick(gpu, 'SmallData', /^GPU Memory Total$/i, true);
+  const vPct = (vUsed && vTot && vTot.value > 0) ? (vUsed.value / vTot.value) * 100 : (pick(gpu, 'Load', /^GPU Memory$/i, true)?.value || 0);
+
+  const mLoad = pick(memTotal, 'Load', /Memory/i);
+  const mUsed = pick(memTotal, 'Data', /Memory Used/i, true);
+  const mFree = pick(memTotal, 'Data', /Memory Available/i, true);
+  const mTotGb = (mUsed && mFree) ? mUsed.value + mFree.value : 0;
+  const dimmTemps = dimms.map(m => pick(m, 'Temperature', /DIMM/i, true)).filter(Boolean);
+  const hottest = disks.map(dk => ({ name: dk.name, t: pick(dk, 'Temperature', /Temperature/i)?.value }))
+    .filter(x => x.t != null).sort((a,b) => b.t - a.t)[0];
+
+  const fans = [];
+  if (sio) {
+    sio.sensors.filter(s => s.type === 'Fan' && s.value > 0).forEach(s => fans.push({ name: s.name, rpm: Math.round(s.value) }));
+  }
+  if (gFan1 && gFan1.value > 0) fans.push({ name: 'GPU Fan 1', rpm: Math.round(gFan1.value) });
+  if (gFan2 && gFan2.value > 0) fans.push({ name: 'GPU Fan 2', rpm: Math.round(gFan2.value) });
+
+  return {
+    sys, fps, cpu, gpu, sio, nets, primaryNet, disks,
+    cLoad, cMax, cTemp, cCcd, cPow, cClk, threads,
+    gLoad, gTemp, gHot, gMemT, gPow, gClk, gMemClk, gFan1, vUsed, vTot, vPct,
+    mLoad, mUsed, mTotGb, dimmTemps, hottest, fans
+  };
+}
+
+function renderOverview(d) {
+  const m = extractMetrics(d);
+  pushHist(HIST.cpu, m.cLoad ? m.cLoad.value : 0);
+  pushHist(HIST.gpu, m.gLoad ? m.gLoad.value : 0);
+  pushHist(HIST.fps, m.fps.active ? m.fps.fps : 0);
+
+  // Header mini FPS indicator
+  if (m.fps.active && m.fps.fps > 0) {
+    $('#fpsMini').innerHTML = `${esc(m.fps.app || '3D')} (${esc(m.fps.runtime || 'DX')}) · <b>${fmt(m.fps.fps)} FPS</b> · 1% ${fmt(m.fps.fps1)} · 0.1% ${fmt(m.fps.fps01)}`;
+  } else {
+    $('#fpsMini').textContent = 'FPS: ожидание 3D-приложения';
+  }
+
+  if (ovStyle === 'fps') {
+    const fVal = m.fps.active ? fmt(m.fps.fps) : '—';
+    const fCol = !m.fps.active ? '#38bdf8' : m.fps.fps >= 60 ? '#34d399' : m.fps.fps >= 35 ? '#fbbf24' : '#f87171';
+    const fpsCard = `<div class="card grow">
+      <div class="c-head">
+        <span class="c-title">FPS · ${esc(m.fps.active ? (m.fps.app || 'Active App') : 'Ожидание игры')}</span>
+        <span class="badge ${m.fps.active ? fpsClass(m.fps.fps) : 'cyan'}">${esc(m.fps.runtime || 'PresentMon')}</span>
+      </div>
+      <div class="hero-top">
+        <div class="big" style="color:${fCol}">${fVal}<small>FPS</small></div>
+        <div class="hero-sub">Frame: ${m.fps.active ? fmt(m.fps.ft) + ' ms' : '—'}</div>
+      </div>
+      <div class="spark-wrap">${sparkSvg(HIST.fps, Math.max(120, ...HIST.fps), fCol, 'gFps')}</div>
+      <div class="kv-grid">
+        <div class="kv"><span>1% Low</span><b>${m.fps.active ? fmt(m.fps.fps1) : '—'}<small>FPS</small></b></div>
+        <div class="kv"><span>0.1% Low</span><b>${m.fps.active ? fmt(m.fps.fps01) : '—'}<small>FPS</small></b></div>
+        <div class="kv"><span>Frametime</span><b>${m.fps.active ? fmt(m.fps.ft) : '—'}<small>ms</small></b></div>
+        <div class="kv"><span>GPU Fan</span><b>${m.gFan1 ? Math.round(m.gFan1.value) : '—'}<small>RPM</small></b></div>
+      </div>
+    </div>`;
+
+    const midCol = `<div class="col-stack">
+      <div class="card grow">
+        <div class="c-head">
+          <span class="c-title">CPU · ${esc(m.cpu ? m.cpu.name.replace(/^AMD Ryzen \d+ /i,'R7 ') : 'CPU')}</span>
+          ${m.cTemp ? `<span class="badge ${tempClass(m.cTemp.value)}">${fmt(m.cTemp.value)}°C</span>` : ''}
+        </div>
+        <div class="hero-top">
+          <div class="big">${m.cLoad ? fmt(m.cLoad.value) : '—'}<small>%</small></div>
+          <div class="hero-sub">${fmt(m.cPow?.value)} W · ${fmt(m.cClk?.value)} MHz</div>
+        </div>
+        <div class="bar ${loadClass(m.cLoad?.value || 0)}"><i style="width:${Math.max(0,Math.min(100,m.cLoad?.value || 0))}%"></i></div>
+        <div class="kv-grid" style="margin-top:auto">
+          <div class="kv"><span>Tctl/Tdie</span><b>${fmt(m.cTemp?.value)}<small>°C</small></b></div>
+          <div class="kv"><span>CCD1 Tdie</span><b>${fmt(m.cCcd?.value)}<small>°C</small></b></div>
+        </div>
+      </div>
+      <div class="card grow">
+        <div class="c-head">
+          <span class="c-title">GPU · ${esc(m.gpu ? m.gpu.name.replace(/^NVIDIA GeForce /i,'') : 'GPU')}</span>
+          ${m.gTemp ? `<span class="badge ${tempClass(m.gTemp.value)}">${fmt(m.gTemp.value)}°C</span>` : ''}
+        </div>
+        <div class="hero-top">
+          <div class="big">${m.gLoad ? fmt(m.gLoad.value) : '—'}<small>%</small></div>
+          <div class="hero-sub">${fmt(m.gPow?.value)} W · ${fmt(m.gClk?.value)} MHz</div>
+        </div>
+        <div class="bar ${loadClass(m.gLoad?.value || 0)}"><i style="width:${Math.max(0,Math.min(100,m.gLoad?.value || 0))}%"></i></div>
+        <div class="kv-grid" style="margin-top:auto">
+          <div class="kv"><span>Hot Spot</span><b>${fmt(m.gHot?.value)}<small>°C</small></b></div>
+          <div class="kv"><span>Память GPU</span><b>${fmt(m.gMemT?.value)}<small>°C</small></b></div>
+        </div>
+      </div>
+    </div>`;
+
+    const rightCol = `<div class="col-stack">
+      <div class="card grow">
+        <div class="c-head">
+          <span class="c-title">VRAM видеокарты</span>
+          <span class="badge cyan">${fmt(m.vPct)}%</span>
+        </div>
+        <div class="row"><span class="k">Занято / Всего</span><span class="v">${m.vUsed ? fmt(m.vUsed.value/1024) : '—'} / ${m.vTot ? fmt(m.vTot.value/1024) : '—'} <small>GB</small></span></div>
+        <div class="bar ${loadClass(m.vPct)}"><i style="width:${Math.max(0,Math.min(100,m.vPct))}%"></i></div>
+        <div class="row" style="margin-top:auto"><span class="k">Частота памяти</span><span class="v">${fmt(m.gMemClk?.value)} <small>MHz</small></span></div>
+        <div class="row"><span class="k">Память GPU °C</span><span class="v">${fmt(m.gMemT?.value)} <small>°C</small></span></div>
+      </div>
+      <div class="card grow">
+        <div class="c-head">
+          <span class="c-title">ОЗУ (RAM)</span>
+          <span class="badge cyan">${m.mLoad ? fmt(m.mLoad.value) : '—'}%</span>
+        </div>
+        <div class="row"><span class="k">Занято / Всего</span><span class="v">${m.mUsed ? fmt(m.mUsed.value) : '—'} / ${m.mTotGb ? fmt(m.mTotGb) : '—'} <small>GB</small></span></div>
+        <div class="bar ${loadClass(m.mLoad?.value || 0)}"><i style="width:${Math.max(0,Math.min(100,m.mLoad?.value || 0))}%"></i></div>
+        ${m.dimmTemps.length ? `<div class="row"><span class="k">DIMM датчики</span><span class="v">${m.dimmTemps.map(t => fmt(t.value) + '°').join(' · ')}</span></div>` : ''}
+        ${m.hottest ? `<div class="row" style="margin-top:auto"><span class="k">Горячий SSD</span><span class="v">${Math.round(m.hottest.t)}°C · ${esc(m.hottest.name.slice(0,12))}</span></div>` : ''}
+      </div>
+    </div>`;
+
+    $('#ovHost').innerHTML = `<div class="ov-grid fps-mode">${fpsCard}${midCol}${rightCol}</div>`;
+    return;
+  }
+
+  if (ovStyle === 'gauges') {
+    const gRing = (title, pct, label, sub, color) => `<div class="card g-card">
+      <div class="c-title">${title}</div>
+      <div class="g-ring">${ringSvg(pct, color)}<div class="g-val"><b>${fmt(pct)}%</b><span>${label}</span></div></div>
+      <div class="g-sub">${sub}</div>
+    </div>`;
+
+    const cPct = m.cLoad?.value || 0;
+    const gPct = m.gLoad?.value || 0;
+    const rPct = m.mLoad?.value || 0;
+    const vPct = m.vPct || 0;
+
+    const top = `<div class="gauges-top">
+      ${gRing('CPU', cPct, (m.cTemp ? fmt(m.cTemp.value) + '°C' : '—'), `${fmt(m.cPow?.value)} W · ${fmt(m.cClk?.value)} MHz`, '#38bdf8')}
+      ${gRing('GPU', gPct, (m.gTemp ? fmt(m.gTemp.value) + '°C' : '—'), `${fmt(m.gPow?.value)} W · Hot ${fmt(m.gHot?.value)}°`, '#34d399')}
+      ${gRing('RAM', rPct, `${fmt(m.mUsed?.value)} GB`, `из ${fmt(m.mTotGb)} GB · ${m.dimmTemps.map(t=>Math.round(t.value)+'°').join('/')}`, '#a78bfa')}
+      ${gRing('VRAM', vPct, `${m.vUsed ? fmt(m.vUsed.value/1024) : '—'} GB`, `из ${m.vTot ? fmt(m.vTot.value/1024) : '—'} GB · ${fmt(m.gMemT?.value)}°C`, '#fbbf24')}
+    </div>`;
+
+    const vrm = m.sio ? pick(m.sio, 'Temperature', /VRM MOS/i, true) : null;
+    const pch = m.sio ? pick(m.sio, 'Temperature', /^PCH$/i, true) : null;
+    const tempsCard = `<div class="card">
+      <div class="c-head"><span class="c-title">Ключевые температуры и FPS</span><span class="badge ${m.fps.active ? fpsClass(m.fps.fps) : 'cyan'}">${m.fps.active ? fmt(m.fps.fps) + ' FPS' : 'Idle'}</span></div>
+      <div class="kv-grid">
+        <div class="kv"><span>CPU Tctl</span><b>${fmt(m.cTemp?.value)}<small>°C</small></b></div>
+        <div class="kv"><span>CPU CCD1</span><b>${fmt(m.cCcd?.value)}<small>°C</small></b></div>
+        <div class="kv"><span>GPU Hot Spot</span><b>${fmt(m.gHot?.value)}<small>°C</small></b></div>
+        <div class="kv"><span>GPU VRAM</span><b>${fmt(m.gMemT?.value)}<small>°C</small></b></div>
+        <div class="kv"><span>VRM MOS</span><b>${fmt(vrm?.value)}<small>°C</small></b></div>
+        <div class="kv"><span>PCH / SSD</span><b>${fmt(pch?.value)}<small>°/${m.hottest ? Math.round(m.hottest.t)+'°' : '—'}</small></b></div>
+      </div>
+    </div>`;
+
+    const fansCard = `<div class="card">
+      <div class="c-head"><span class="c-title">Обороты вентиляторов (RPM)</span><span class="badge">${m.fans.length} акт.</span></div>
+      ${m.fans.slice(0, 6).map(f => `<div class="row"><span class="k">${esc(f.name)}</span><span class="v">${f.rpm} <small>RPM</small></span></div>`).join('')}
+    </div>`;
+
+    $('#ovHost').innerHTML = `<div class="ov-gauges-wrap">${top}<div class="gauges-bot">${tempsCard}${fansCard}</div></div>`;
+    return;
+  }
+
+  // Style 1: Standard
+  const coreBarsHtml = m.threads.slice(0, 16).map(t => {
+    const v = Math.max(2, Math.min(100, t.value || 0));
+    return `<div class="cb${v >= 80 ? ' warm' : ''}"><i style="height:${v}%"></i></div>`;
+  }).join('');
+
+  const cpuHtml = `<div class="card grow">
+    <div class="c-head">
+      <span class="c-title">CPU · ${esc(m.cpu ? m.cpu.name : 'Нет данных')}</span>
+      ${m.cTemp ? `<span class="badge ${tempClass(m.cTemp.value)}">${fmt(m.cTemp.value)}°C</span>` : ''}
+    </div>
+    <div class="hero-top">
+      <div class="big">${m.cLoad ? fmt(m.cLoad.value) : '—'}<small>%</small></div>
+      <div class="hero-sub">Max поток: ${fmt(m.cMax?.value)}%</div>
+    </div>
+    <div class="spark-wrap">${sparkSvg(HIST.cpu, 100, '#38bdf8', 'gCpu')}</div>
+    <div class="kv-grid">
+      <div class="kv"><span>Tctl / Tdie</span><b>${fmt(m.cTemp?.value)}<small>°C</small></b></div>
+      <div class="kv"><span>CCD1 Tdie</span><b>${fmt(m.cCcd?.value)}<small>°C</small></b></div>
+      <div class="kv"><span>Питание</span><b>${fmt(m.cPow?.value)}<small>W</small></b></div>
+      <div class="kv"><span>Частота</span><b>${fmt(m.cClk?.value)}<small>MHz</small></b></div>
+    </div>
+    <div class="cores-box">
+      <div class="cores-lbl"><span>Потоки (${m.threads.length})</span><span>0–100%</span></div>
+      <div class="cores-bars">${coreBarsHtml}</div>
+    </div>
+  </div>`;
+
+  const gpuHtml = `<div class="card grow">
+    <div class="c-head">
+      <span class="c-title">GPU · ${esc(m.gpu ? m.gpu.name.replace(/^NVIDIA GeForce /i,'') : 'Нет данных')}</span>
+      ${m.gTemp ? `<span class="badge ${tempClass(m.gTemp.value)}">${fmt(m.gTemp.value)}°C</span>` : ''}
+    </div>
+    <div class="hero-top">
+      <div class="big">${m.gLoad ? fmt(m.gLoad.value) : '—'}<small>%</small></div>
+      <div class="hero-sub">${m.gFan1 ? `Кулер ${Math.round(m.gFan1.value)} RPM` : ''}</div>
+    </div>
+    <div class="spark-wrap">${sparkSvg(HIST.gpu, 100, '#34d399', 'gGpu')}</div>
+    <div class="kv-grid">
+      <div class="kv"><span>Hot Spot</span><b>${fmt(m.gHot?.value)}<small>°C</small></b></div>
+      <div class="kv"><span>Память GPU</span><b>${fmt(m.gMemT?.value)}<small>°C</small></b></div>
+      <div class="kv"><span>Питание</span><b>${fmt(m.gPow?.value)}<small>W</small></b></div>
+      <div class="kv"><span>Core/Mem</span><b>${fmt(m.gClk?.value)}<small> / ${fmt(m.gMemClk?.value)}</small></b></div>
+    </div>
+    <div class="cores-box">
+      <div class="cores-lbl"><span>VRAM</span><span>${m.vUsed ? fmt(m.vUsed.value/1024) : '—'} / ${m.vTot ? fmt(m.vTot.value/1024) : '—'} GB</span></div>
+      <div class="bar ${loadClass(m.vPct)}"><i style="width:${Math.max(0,Math.min(100,m.vPct))}%"></i></div>
+    </div>
+  </div>`;
+
+  const ramCard = `<div class="card">
+    <div class="c-head">
+      <span class="c-title">Оперативная память</span>
+      <span class="badge cyan">${m.mLoad ? fmt(m.mLoad.value) : '—'}%</span>
+    </div>
+    <div class="row"><span class="k">Занято / Всего</span><span class="v">${m.mUsed ? fmt(m.mUsed.value) : '—'} / ${m.mTotGb ? fmt(m.mTotGb) : '—'} <small>GB</small></span></div>
+    <div class="bar ${loadClass(m.mLoad?.value || 0)}"><i style="width:${Math.max(0,Math.min(100,m.mLoad?.value || 0))}%"></i></div>
+    ${m.dimmTemps.length ? `<div class="row"><span class="k">DIMM датчики</span><span class="v">${m.dimmTemps.map(t => fmt(t.value) + '°').join(' · ')}</span></div>` : ''}
+  </div>`;
+
+  const netDl = pick(m.primaryNet, 'Throughput', /Download/i, true);
+  const netUl = pick(m.primaryNet, 'Throughput', /Upload/i, true);
+  const netCard = `<div class="card">
+    <div class="c-head">
+      <span class="c-title">Сеть · ${esc(m.primaryNet ? m.primaryNet.name : '—')}</span>
+      <span class="badge">${m.nets.length} акт.</span>
+    </div>
+    <div class="row"><span class="k">↓ Скачивание</span><span class="v">${fmtRate(netDl?.value)}</span></div>
+    <div class="row"><span class="k">↑ Отдача</span><span class="v">${fmtRate(netUl?.value)}</span></div>
+  </div>`;
+
+  const topCpu = (m.sys.topCpu && m.sys.topCpu[0]) ? m.sys.topCpu[0] : null;
+  const topMem = (m.sys.topMem && m.sys.topMem[0]) ? m.sys.topMem[0] : null;
+  const sysCard = `<div class="card grow">
+    <div class="c-head">
+      <span class="c-title">Система · ${m.sys.procCount || '—'} проц.</span>
+      ${m.hottest ? `<span class="badge ${tempClass(m.hottest.t)}">SSD ${Math.round(m.hottest.t)}°C</span>` : ''}
+    </div>
+    <div class="row"><span class="k">Топ CPU</span><span class="v">${topCpu ? esc(topCpu.name) + ' · ' + topCpu.cpu + '%' : '—'}</span></div>
+    <div class="row"><span class="k">Топ RAM</span><span class="v">${topMem ? esc(topMem.name) + ' · ' + topMem.mem + ' MB' : '—'}</span></div>
+    ${m.hottest ? `<div class="row"><span class="k">Горячий диск</span><span class="v">${esc(m.hottest.name.slice(0,18))}</span></div>` : ''}
+  </div>`;
+
+  $('#ovHost').innerHTML = `<div class="ov-grid">${cpuHtml}${gpuHtml}<div class="col-stack">${ramCard}${netCard}${sysCard}</div></div>`;
+}
+
+/* ---------- Page 1: Hardware (verified sensors only, zero gaps) ---------- */
+function renderHardware(d) {
+  const hws = d.hardware || [];
+  const cpu = hws.find(h => h.type === 'Cpu');
+  const sio = hws.find(h => h.type === 'SuperIO');
+  const mems = hws.filter(h => h.type === 'Memory');
+  const gpus = hws.filter(h => /^Gpu/.test(h.type));
+  let left = '', right = '';
+
+  if (cpu) {
+    const loads = cpu.sensors.filter(s => s.type === 'Load' && /^CPU Core #\d+$/i.test(s.name));
+    const clks = cpu.sensors.filter(s => s.type === 'Clock' && /^Core #\d+$/i.test(s.name));
+    left += `<div class="card"><div class="c-head"><span class="c-title">Ядра и потоки · ${esc(cpu.name)}</span><span class="badge cyan">${loads.length} потоков</span></div>
+      <div class="thread-grid">` + loads.map((l, idx) => {
+        const c = clks[Math.floor(idx / 2)];
+        const v = Math.max(0, Math.min(100, l.value || 0));
+        return `<div class="t-cell"><div class="top"><span>#${idx+1}${c ? ' · ' + Math.round(c.value) : ''}</span><b>${Math.round(v)}%</b></div>
+          <div class="bar ${loadClass(v)}"><i style="width:${v}%"></i></div></div>`;
+      }).join('') + `</div></div>`;
+  }
+
+  if (sio) {
+    // Only REAL live SuperIO sensors: Fans (>0 RPM) and genuine board temperatures (filter out -40, PCIe x1, M2 #1 floating pins, stuck 50% Control, and bogus Voltages)
+    const fans = sio.sensors.filter(s => s.type === 'Fan' && s.value > 0);
+    const temps = sio.sensors.filter(s =>
+      s.type === 'Temperature' && s.value > 0 && s.value < 120 &&
+      !/^CPU$|^PCIe x1$|^M2 #1$/i.test(s.name)
+    );
+    left += `<div class="card"><div class="c-head"><span class="c-title">Плата и реальные кулеры · ${esc(sio.name)}</span><span class="badge">${fans.length} кулеров</span></div>`;
+    temps.forEach(s => {
+      left += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>°C</small></span></div>`;
+    });
+    fans.forEach(s => {
+      const pct = Math.min(100, (s.value / 2500) * 100);
+      left += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${Math.round(s.value)}<small>RPM</small></span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>`;
+    });
+    left += `</div>`;
+  }
+
+  gpus.forEach(g => {
+    const interesting = g.sensors.filter(s =>
+      s.value !== null && s.value > 0 &&
+      !/^D3D |Fullscreen FPS|Control/i.test(s.name) &&
+      (s.type === 'Temperature' || s.type === 'Power' || s.type === 'Clock' || s.type === 'Fan' || s.type === 'Load' || s.type === 'Throughput')
+    );
+    if (!interesting.length) return;
+    right += `<div class="card"><div class="c-head"><span class="c-title">${esc(g.name)}</span></div>` +
+      interesting.slice(0, 14).map(s => {
+        if (s.type === 'Throughput') return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmtRate(s.value)}</span></div>`;
+        const u = s.type === 'Temperature' ? '°C' : s.type === 'Power' ? 'W' : s.type === 'Clock' ? 'MHz' : s.type === 'Fan' ? 'RPM' : '%';
+        return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>${u}</small></span></div>`;
+      }).join('') + `</div>`;
+  });
+
+  mems.forEach(m => {
+    const list = m.sensors.filter(s =>
+      s.value !== null && s.value > 0 &&
+      !/Limit|Resolution|_dlr|tCKAVG/i.test(s.name) &&
+      (s.type === 'Data' || s.type === 'Load' || s.type === 'Temperature' || s.type === 'Timing')
+    );
+    if (!list.length) return;
+    right += `<div class="card"><div class="c-head"><span class="c-title">${esc(m.name)}</span></div>` +
+      list.map(s => {
+        const u = s.type === 'Temperature' ? '°C' : s.type === 'Data' ? 'GB' : s.type === 'Load' ? '%' : 'ns';
+        return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>${u}</small></span></div>`;
+      }).join('') + `</div>`;
+  });
+
+  $('#hwLeft').innerHTML = left || '<div class="card">Нет данных CPU/Платы</div>';
+  $('#hwRight').innerHTML = right || '<div class="card">Нет данных GPU/ОЗУ</div>';
+}
+
+/* ---------- Page 2: Disks & Network ---------- */
+function renderDisksNet(d) {
+  const hws = d.hardware || [];
+  const disks = hws.filter(h => h.type === 'Storage');
+  const nets = hws.filter(h => h.type === 'Network' && h.sensors.some(s => (s.type === 'Throughput' && s.value > 0) || (s.type === 'Data' && s.value > 0)));
+
+  let html = disks.map(dk => {
+    const temp = pick(dk, 'Temperature', /Temperature/i);
+    const life = pick(dk, 'Level', /Life/i, true);
+    const used = pick(dk, 'Load', /Used Space/i, true);
+    const free = pick(dk, 'Data', /Free Space/i, true);
+    const tot = pick(dk, 'Data', /Total Space/i, true);
+    const act = pick(dk, 'Load', /Total Activity/i, true);
+    const rd = pick(dk, 'Throughput', /Read Rate/i, true);
+    const wr = pick(dk, 'Throughput', /Write Rate/i, true);
+    const hrs = pick(dk, 'Factor', /Power On Hours/i, true);
+    return `<div class="card">
+      <div class="c-head">
+        <span class="c-title">${esc(dk.name)}</span>
+        ${temp ? `<span class="badge ${tempClass(temp.value)}">${Math.round(temp.value)}°C</span>` : ''}
+      </div>
+      ${used ? `<div class="row"><span class="k">Занято</span><span class="v">${fmt(used.value)}%${free && tot ? ` · своб. ${fmt(free.value)} / ${fmt(tot.value)} GB` : ''}</span></div>
+        <div class="bar ${loadClass(used.value)}"><i style="width:${Math.max(0,Math.min(100,used.value))}%"></i></div>` : (tot ? `<div class="row"><span class="k">Объём</span><span class="v">${fmt(tot.value)} GB</span></div>` : '')}
+      ${life ? `<div class="row"><span class="k">Здоровье (Life)</span><span class="v">${Math.round(life.value)}%</span></div>` : ''}
+      ${act ? `<div class="row"><span class="k">Активность</span><span class="v">${fmt(act.value)}%</span></div>` : ''}
+      ${(rd || wr) ? `<div class="row"><span class="k">R / W</span><span class="v">${fmtRate(rd?.value)} / ${fmtRate(wr?.value)}</span></div>` : ''}
+      ${hrs ? `<div class="row"><span class="k">Наработка</span><span class="v">${Math.round(hrs.value)} ч</span></div>` : ''}
+    </div>`;
+  }).join('');
+
+  html += nets.map(n => {
+    const dl = pick(n, 'Throughput', /Download/i, true);
+    const ul = pick(n, 'Throughput', /Upload/i, true);
+    const dData = pick(n, 'Data', /Downloaded/i, true);
+    const uData = pick(n, 'Data', /Uploaded/i, true);
+    return `<div class="card">
+      <div class="c-head"><span class="c-title">Сеть · ${esc(n.name)}</span><span class="badge cyan">LAN/VPN</span></div>
+      <div class="row"><span class="k">↓ Входящая</span><span class="v">${fmtRate(dl?.value)}</span></div>
+      <div class="row"><span class="k">↑ Исходящая</span><span class="v">${fmtRate(ul?.value)}</span></div>
+      <div class="row"><span class="k">Всего трафик</span><span class="v">${fmt(dData?.value)} / ${fmt(uData?.value)} <small>GB</small></span></div>
+    </div>`;
+  }).join('');
+
+  $('#dsGrid').innerHTML = html || '<div class="card">Нет дисков/сети</div>';
+}
+
+/* ---------- Page 3: Processes ---------- */
+function renderProcs(d) {
+  const sys = d.sys || {};
+  const makeTable = (title, list) => `<div class="card">
+    <div class="c-head"><span class="c-title">${title}</span><span class="badge">${sys.procCount || 0} всего</span></div>
+    <table><thead><tr><th>Процесс</th><th class="num">PID</th><th class="num">CPU %</th><th class="num">RAM MB</th></tr></thead>
+    <tbody>${(list || []).map(p => `<tr><td>${esc(p.name)}</td><td class="num muted">${p.pid}</td><td class="num">${p.cpu}%</td><td class="num">${p.mem}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+  $('#procGrid').innerHTML = makeTable('Топ по CPU', sys.topCpu) + makeTable('Топ по памяти', sys.topMem);
+}
+
+/* ---------- Audio Sync ---------- */
+const volRange = $('#volRange');
+const volNum = $('#volNum');
+const volVal = $('#volVal');
+const volPill = $('#volPill');
+const micPill = $('#micPill');
+const muteBtn = $('#muteBtn');
+let volDragging = false;
+
+function syncAudio(sys) {
+  if (!sys) return;
+  if (sys.micMuted !== undefined) {
+    micPill.textContent = sys.micMuted ? '🎙️✖' : '🎙️';
+    micPill.classList.toggle('muted-on', !!sys.micMuted);
+  }
+  if (sys.vol === undefined || sys.vol < 0) return;
+  const muted = !!sys.muted;
+  const icon = muted || sys.vol === 0 ? '🔇' : sys.vol < 45 ? '🔉' : '🔊';
+  volVal.textContent = muted ? 'MUTE' : sys.vol + '%';
+  volPill.firstChild.textContent = icon + ' ';
+  volPill.classList.toggle('muted-on', muted);
+  muteBtn.textContent = icon;
+  volNum.textContent = muted ? 'MUTE' : sys.vol + '%';
+  if (!volDragging) volRange.value = sys.vol;
+}
+
+async function postAction(payload) {
+  const r = await fetch('/api/action', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  return r.json();
+}
+
+micPill.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'micmute' }).then(() => tick()); };
+volPill.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'volmute' }).then(() => tick()); };
+muteBtn.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'volmute' }).then(() => tick()); };
+
+let volTimer = null;
+volRange.addEventListener('pointerdown', e => {
+  volDragging = true;
+  e.stopPropagation();
+  pager.style.overflowX = 'hidden';
+});
+const endVolDrag = () => {
+  volDragging = false;
+  pager.style.overflowX = 'auto';
+};
+volRange.addEventListener('pointerup', endVolDrag);
+volRange.addEventListener('pointercancel', endVolDrag);
+volRange.addEventListener('input', () => {
+  const v = Number(volRange.value);
+  volNum.textContent = v + '%';
+  clearTimeout(volTimer);
+  volTimer = setTimeout(() => postAction({ id: 'volset', value: v }), 60);
+});
+
+/* ---------- Overview Style Switcher ---------- */
+const stylePills = $('#stylePills');
+function updateStylePills() {
+  [...stylePills.children].forEach(b => b.classList.toggle('on', b.dataset.st === ovStyle));
+}
+stylePills.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-st]');
+  if (!btn) return;
+  ovStyle = btn.dataset.st;
+  localStorage.setItem('pcdeck_ov_style', ovStyle);
+  updateStylePills();
+  if (window.__lastData) renderOverview(window.__lastData);
+});
+updateStylePills();
+
+/* ---------- Main Data Loop ---------- */
+let curPage = 0;
+async function tick() {
+  try {
+    const r = await fetch('/data.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    $('#dot').classList.add('on');
+    $('#clock').textContent = d.time || '--:--:--';
+    if (d.sys) {
+      if (d.sys.host) $('#host').textContent = d.sys.host;
+      if (d.sys.uptimeSec) $('#uptime').textContent = 'up ' + fmtUptime(d.sys.uptimeSec);
+      syncAudio(d.sys);
+    }
+    renderOverview(d);
+    if (curPage === 1) renderHardware(d);
+    else if (curPage === 2) renderDisksNet(d);
+    else if (curPage === 3) renderProcs(d);
+    syncClones();
+    window.__lastData = d;
+  } catch {
+    $('#dot').classList.remove('on');
+    $('#clock').textContent = 'offline';
+  }
+}
+
+/* ---------- Circular Infinite Swipe Pager ---------- */
+const pager = $('#pager');
+const tabsEl = $('#tabs');
+const cloneTail = $('#cloneTail');
+const cloneHead = $('#cloneHead');
+let jumping = false;
+
+TITLES.forEach((t, i) => {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = () => goTo(i);
+  tabsEl.appendChild(b);
+});
+const tabBtns = [...tabsEl.children];
+
+function mirrorInto(src, dst) {
+  const copy = src.cloneNode(true);
+  copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  dst.replaceChildren(...copy.childNodes);
+}
+
+function syncClones() {
+  if (curPage === 0) mirrorInto($('#p4'), cloneTail);
+  if (curPage === 4) mirrorInto($('#p0'), cloneHead);
+}
+
+function setActive(i) {
+  curPage = i;
+  tabBtns.forEach((b, k) => {
+    const on = k === i;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  if (window.__lastData) {
+    if (i === 1) renderHardware(window.__lastData);
+    else if (i === 2) renderDisksNet(window.__lastData);
+    else if (i === 3) renderProcs(window.__lastData);
+  }
+  syncClones();
+}
+
+function jumpSlot(slot) {
+  jumping = true;
+  pager.scrollTo({ left: slot * pager.clientWidth, behavior: 'auto' });
+  requestAnimationFrame(() => { jumping = false; });
+}
+
+function goTo(i, smooth = true) {
+  const slot = i + 1; // real pages occupy slots 1..5
+  pager.scrollTo({ left: slot * pager.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  setActive(((i % 5) + 5) % 5);
+}
+
+function handleSettledSlot(slot) {
+  if (jumping) return;
+  if (slot === 0) {
+    setActive(4);
+    jumpSlot(5);
+  } else if (slot === 6) {
+    setActive(0);
+    jumpSlot(1);
+  } else if (slot >= 1 && slot <= 5) {
+    const real = slot - 1;
+    if (real !== curPage) setActive(real);
+  }
+}
+
+if ('onscrollsnapchange' in HTMLElement.prototype) {
+  pager.addEventListener('scrollsnapchange', e => {
+    const slot = Number(e.snapTargetInline?.dataset?.slot);
+    if (!Number.isNaN(slot)) handleSettledSlot(slot);
+  });
+}
+let scrollDeb = null;
+pager.addEventListener('scroll', () => {
+  if (jumping) return;
+  clearTimeout(scrollDeb);
+  scrollDeb = setTimeout(() => {
+    const slot = Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth));
+    handleSettledSlot(slot);
+  }, 90);
+}, { passive: true });
+
+window.addEventListener('resize', () => jumpSlot(curPage + 1));
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') {
+    if (curPage === 4) { pager.scrollTo({ left: 6 * pager.clientWidth, behavior: 'smooth' }); }
+    else goTo(curPage + 1);
+  }
+  if (e.key === 'ArrowLeft') {
+    if (curPage === 0) { pager.scrollTo({ left: 0, behavior: 'smooth' }); }
+    else goTo(curPage - 1);
+  }
+});
+
+/* ---------- Fullscreen & Screen WakeLock ---------- */
+let wakeLock = null;
+async function reqWake() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock) {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reqWake(); });
+document.addEventListener('pointerdown', reqWake, { once: true });
+
+$('#fs').onclick = async () => {
+  reqWake();
+  try {
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } else {
+      await document.exitFullscreen();
+    }
+  } catch {}
+};
+
+/* ---------- Macropad ---------- */
+const toast = $('#toast');
+let toastTimer = null;
+function showToast(text, bad) {
+  toast.textContent = text;
+  toast.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.className = ''; }, 1400);
+}
+
+let allMacros = [];
+let activeGroup = 'Все';
+
+async function runAction(a, el) {
+  navigator.vibrate?.(18);
+  try {
+    const res = await postAction({ id: a.id });
+    if (res.ok) {
+      el.classList.add('done');
+      setTimeout(() => el.classList.remove('done'), 260);
+      showToast(a.label + ' — OK');
+      setTimeout(tick, 180);
+    } else {
+      el.classList.add('err');
+      setTimeout(() => el.classList.remove('err'), 800);
+      showToast('Ошибка: ' + (res.error || 'неизвестно'), true);
+    }
+  } catch {
+    showToast('Нет связи с ПК', true);
+  }
+}
+
+function renderMacros() {
+  const grid = $('#mgrid');
+  const list = allMacros.filter(a => a.kind !== 'nav' && (activeGroup === 'Все' || a.group === activeGroup));
+  grid.innerHTML = '';
+  for (const a of list) {
+    const b = document.createElement('button');
+    b.className = 'mbtn';
+    if (a.color) b.style.setProperty('--btn-bg', a.color);
+    b.innerHTML = '<span class="grp-tag"></span><span class="ico"></span><span class="lbl"></span>';
+    b.querySelector('.grp-tag').textContent = a.group || '';
+    b.querySelector('.ico').textContent = a.icon || '⚡';
+    b.querySelector('.lbl').textContent = a.label || a.id;
+    b.onclick = () => runAction(a, b);
+    grid.appendChild(b);
+  }
+  syncClones();
+}
+
+async function loadMacros() {
+  try {
+    const r = await fetch('/api/actions', { cache: 'no-store' });
+    allMacros = await r.json();
+    const groups = ['Все', ...new Set(allMacros.filter(a => a.kind !== 'nav').map(a => a.group || 'Основное'))];
+    const gEl = $('#groups');
+    gEl.innerHTML = '';
+    groups.forEach(g => {
+      const btn = document.createElement('button');
+      btn.className = 'gbtn' + (g === activeGroup ? ' on' : '');
+      btn.textContent = g;
+      btn.onclick = () => {
+        activeGroup = g;
+        [...gEl.children].forEach(x => x.classList.toggle('on', x.textContent === g));
+        renderMacros();
+      };
+      gEl.appendChild(btn);
+    });
+    renderMacros();
+  } catch {
+    $('#mgrid').innerHTML = '<div class="card">Нет связи с ПК</div>';
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// Initialize at real slot 1 (Overview)
+jumpSlot(1);
+setActive(0);
+loadMacros();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

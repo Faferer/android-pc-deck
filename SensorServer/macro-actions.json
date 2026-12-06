@@ -1,0 +1,22 @@
+[
+  { "id": "play", "label": "Плей / Пауза", "icon": "⏯", "kind": "key", "arg": "MediaPlayPause", "color": "#162b38", "group": "Медиа" },
+  { "id": "prev", "label": "Предыдущий", "icon": "⏮", "kind": "key", "arg": "MediaTrackPrevious", "color": "#162b38", "group": "Медиа" },
+  { "id": "next", "label": "Следующий", "icon": "⏭", "kind": "key", "arg": "MediaTrackNext", "color": "#162b38", "group": "Медиа" },
+  { "id": "voldown", "label": "Тише", "icon": "🔉", "kind": "key", "arg": "VolumeDown", "color": "#162b38", "group": "Медиа" },
+  { "id": "mute", "label": "Mute ПК", "icon": "🔇", "kind": "vol", "arg": "mute", "color": "#3a1e26", "group": "Медиа" },
+  { "id": "volup", "label": "Громче", "icon": "🔊", "kind": "key", "arg": "VolumeUp", "color": "#162b38", "group": "Медиа" },
+
+  { "id": "micmute", "label": "Микрофон", "icon": "🎙️", "kind": "mic", "arg": "mute", "color": "#361e2e", "group": "Медиа" },
+  { "id": "mixer", "label": "Микшер звука", "icon": "🎚️", "kind": "run", "arg": "ms-settings:apps-volume", "color": "#162b38", "group": "Медиа" },
+  { "id": "snip", "label": "Ножницы", "icon": "✂️", "kind": "key", "arg": "Win+Shift+S", "color": "#18332c", "group": "Система" },
+  { "id": "screenshot", "label": "Скриншот PNG", "icon": "📸", "kind": "screenshot", "arg": "", "color": "#18332c", "group": "Система" },
+  { "id": "clip", "label": "Буфер обмена", "icon": "📋", "kind": "key", "arg": "Win+V", "color": "#1c273b", "group": "Система" },
+  { "id": "desktop", "label": "Свернуть всё", "icon": "🖥", "kind": "key", "arg": "Win+D", "color": "#1c273b", "group": "Система" },
+
+  { "id": "qalc", "label": "Qalculate!", "icon": "🧮", "kind": "run", "arg": "E:\\Android\\tools\\Qalculate\\qalculate\\qalculate-qt.exe", "color": "#193326", "group": "Программы" },
+  { "id": "taskmgr", "label": "Диспетчер", "icon": "📊", "kind": "run", "arg": "taskmgr.exe", "color": "#23253a", "group": "Программы" },
+  { "id": "explorer", "label": "Проводник", "icon": "📁", "kind": "run", "arg": "explorer.exe", "color": "#2d261c", "group": "Программы" },
+  { "id": "terminal", "label": "Терминал", "icon": "⌨", "kind": "run", "arg": "wt.exe", "color": "#2d261c", "group": "Программы" },
+  { "id": "monoff", "label": "Погасить экран", "icon": "🌑", "kind": "monoff", "arg": "", "color": "#2c2238", "group": "Питание" },
+  { "id": "lock", "label": "Блокировка", "icon": "🔒", "kind": "lock", "arg": "", "color": "#342038", "group": "Питание" }
+]
