@@ -1,6 +1,8 @@
 # Third-party binaries, runtime artifacts, logs
 LibreHardwareMonitor/
 Qalculate/
+ffmpeg/
+Recordings/
 apk/*.apk
 apk/*.zip
 startup/*.log

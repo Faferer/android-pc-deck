@@ -11,7 +11,7 @@ for %%F in (index.html macro.html manifest.json sw.js icon.svg) do (
   if exist "%SRC%\%%F" copy /Y "%SRC%\%%F" "%DST%\%%F" >> "%OUT%" 2>&1
 )
 if not exist "%DST%\macro-actions.json" if exist "%SRC%\macro-actions.json" copy /Y "%SRC%\macro-actions.json" "%DST%\macro-actions.json" >> "%OUT%" 2>&1
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /out:"%DST%\SensorServer.exe" /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:"%DST%\LibreHardwareMonitorLib.dll" "%SRC%\SensorServer.cs" >> "%OUT%" 2>&1
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /out:"%DST%\SensorServer.exe" /r:System.Web.Extensions.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:"C:\Windows\Microsoft.NET\Framework64\v4.0.30319\System.Runtime.dll" /r:"C:\Windows\System32\WinMetadata\Windows.Media.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Foundation.winmd" /r:"C:\Windows\System32\WinMetadata\Windows.Storage.winmd" /r:"%DST%\LibreHardwareMonitorLib.dll" "%SRC%\SensorServer.cs" >> "%OUT%" 2>&1
 echo build_exit=%ERRORLEVEL% >> "%OUT%"
 del /F /Q "%LOCK%" >nul 2>&1
 schtasks /run /tn "PC Monitor Sensors" >> "%OUT%" 2>&1

@@ -22,6 +22,7 @@
   --dim:#7d93ab;
   --ok:#34d399;
   --cyan:#38bdf8;
+  --blue:#4fa8ff;
   --warn:#fbbf24;
   --hot:#f87171;
   --purple:#a78bfa;
@@ -44,24 +45,25 @@ body{
 /* Header */
 header{
   flex:0 0 36px;height:36px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
   padding:0 10px;border-bottom:1px solid var(--line);
   background:linear-gradient(180deg,#0c131c,#080d14);
 }
-.h-left{display:flex;align-items:center;gap:7px;min-width:0}
+.h-left{display:flex;align-items:center;gap:6px;min-width:0}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--hot);box-shadow:0 0 8px var(--hot);flex:0 0 auto;transition:background .25s}
 .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .host{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);white-space:nowrap}
 .uptime{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:760px){.uptime{display:none}}
+@media(max-width:820px){.uptime{display:none}}
 
 .tabs{
-  display:flex;align-items:center;gap:3px;min-width:0;
+  display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;
   background:#0a1017;border:1px solid var(--line);border-radius:9px;padding:2px;
 }
+.tabs::-webkit-scrollbar{display:none}
 .tabs button{
   appearance:none;border:1px solid transparent;background:transparent;color:var(--dim);
-  font:inherit;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;
+  font:inherit;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:7px;
   cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s;
 }
 .tabs button.on,.tabs button[aria-current="page"]{
@@ -71,12 +73,19 @@ header{
 .h-right{display:flex;align-items:center;gap:5px;flex:0 0 auto}
 .pill-btn{
   appearance:none;border:1px solid var(--line);background:#0f1722;color:var(--txt);
-  font:inherit;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+  font:inherit;font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;
   padding:3px 7px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:4px;
 }
 .pill-btn:active{transform:scale(.95)}
 .pill-btn.muted-on{border-color:#692c2c;color:var(--hot);background:#231114}
-.clock{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:50px;text-align:right}
+.rec-pill{
+  appearance:none;border:1px solid #8a2323;background:#321114;color:#ff8080;
+  font:inherit;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  padding:3px 8px;border-radius:7px;cursor:pointer;display:none;align-items:center;gap:5px;
+}
+.rec-pill.on{display:flex;animation:pulseRec 1.4s infinite}
+@keyframes pulseRec{0%,100%{opacity:1}50%{opacity:.65}}
+.clock{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
 
 /* Circular horizontal pager */
 .pager{
@@ -90,14 +99,14 @@ header{
   flex:0 0 100%;width:100%;height:100%;
   scroll-snap-align:start;scroll-snap-stop:always;
   overflow-y:auto;overflow-x:hidden;
-  padding:6px 9px 7px;
+  padding:6px 9px 10px;
   scrollbar-width:thin;scrollbar-color:#26384d transparent;
   content-visibility:auto;contain-intrinsic-size:auto 900px auto 380px;
 }
 @supports not (content-visibility:auto){
   .page{contain:layout style paint}
 }
-.page.fit{overflow:hidden;display:flex;flex-direction:column}
+.page.fit{overflow:hidden;display:flex;flex-direction:column;padding-bottom:7px}
 
 /* Overview Style Bar */
 .ov-bar{
@@ -115,26 +124,17 @@ header{
 .fps-mini{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fps-mini b{color:var(--ok)}
 
-/* Grids */
+/* Overview Grids */
 .ov-grid{
   flex:1 1 auto;min-height:0;
   display:grid;gap:7px;
   grid-template-columns:1.15fr 1.15fr 0.95fr;
   grid-template-rows:minmax(0,1fr);
 }
-.ov-grid.fps-mode{
-  grid-template-columns:1.15fr 1.1fr 0.95fr;
-}
-.ov-gauges-wrap{
-  flex:1 1 auto;min-height:0;
-  display:flex;flex-direction:column;gap:7px;
-}
-.gauges-top{
-  flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
-}
-.gauges-bot{
-  flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:7px;
-}
+.ov-grid.fps-mode{grid-template-columns:1.15fr 1.1fr 0.95fr}
+.ov-gauges-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7px}
+.gauges-top{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.gauges-bot{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;gap:7px}
 @media(max-width:740px){
   .page.fit{overflow-y:auto}
   .ov-grid,.ov-grid.fps-mode,.gauges-top,.gauges-bot{grid-template-columns:1fr;grid-template-rows:auto}
@@ -196,7 +196,7 @@ header{
 .cb i{display:block;width:100%;background:linear-gradient(180deg,var(--cyan),var(--ok));border-radius:2px;transition:height .35s ease}
 .cb.warm i{background:linear-gradient(180deg,var(--hot),var(--warn))}
 
-/* Gauge cards (Style 3) */
+/* Gauge cards */
 .g-card{align-items:center;text-align:center;padding:6px 8px}
 .g-ring{position:relative;width:82px;height:82px;margin:2px 0}
 .g-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -213,8 +213,98 @@ header{
 .row .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .row .v small{font-size:9.5px;color:var(--dim);font-weight:500;margin-left:2px}
 
+/* ---------- Media Player & App Mixer Page ---------- */
+.media-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:2px 4px 6px;
+}
+.mh-left{display:flex;align-items:baseline;gap:10px}
+.mh-time{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mh-date{font-size:12.5px;color:var(--dim);text-transform:capitalize}
+.mh-right{display:flex;align-items:center;gap:12px}
+.mh-tag{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.mh-bat{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#b8c7d8;font-variant-numeric:tabular-nums}
+.mh-bat .bdot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.mix-toggle{
+  appearance:none;border:1px solid var(--line);background:#101924;color:var(--txt);
+  font:inherit;font-size:13px;padding:4px 9px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+}
+.mix-toggle.on{border-color:var(--blue);background:#152840;color:var(--blue)}
+
+.media-card{
+  flex:1 1 auto;min-height:0;
+  background:linear-gradient(180deg,#0f1620,#0b1118);
+  border:1px solid var(--line);border-radius:16px;
+  padding:14px 18px;display:flex;gap:22px;align-items:center;
+}
+.cover-box{
+  height:100%;max-height:290px;aspect-ratio:1/1;flex:0 0 auto;
+  border-radius:14px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(135deg,#1b1738,#36204f 50%,#15283c);
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.cover-box img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-box .note{font-size:52px;opacity:.5}
+.m-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.m-app{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.m-title{font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.12;color:var(--txt);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-artist{font-size:clamp(15px,2vw,20px);font-weight:500;color:#b2c3d4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-album{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+
+.prog-wrap{margin:6px 0 4px}
+.prog-track{
+  width:100%;height:7px;border-radius:4px;background:#1a2634;overflow:hidden;cursor:pointer;position:relative;
+}
+.prog-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .4s linear}
+.prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+
+.m-ctrls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:6px}
+.cbtn{
+  appearance:none;border:0;background:transparent;color:#d6e3f0;
+  width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .08s,background .15s;
+}
+.cbtn:active{transform:scale(.92);background:#1b2838}
+.cbtn.play{
+  width:56px;height:56px;background:var(--blue);color:#06101b;font-size:22px;
+  box-shadow:0 4px 18px rgba(79,168,255,.35);
+}
+.cbtn.play:active{filter:brightness(1.1)}
+
+/* App Mixer inside Media Page */
+.mixer-wrap{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+  padding-right:2px;
+}
+.mixer-master{
+  flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.mixer-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;
+}
+@media(max-width:700px){.mixer-grid{grid-template-columns:1fr}}
+.app-mix{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:11px;padding:9px 11px;
+  display:flex;align-items:center;gap:10px;
+}
+.app-mix .am-mute{
+  appearance:none;border:1px solid var(--line);background:#111b27;color:var(--txt);
+  width:34px;height:34px;border-radius:9px;font-size:15px;cursor:pointer;flex:0 0 auto;
+}
+.app-mix .am-mute.off{border-color:#692c2c;color:var(--hot);background:#261215}
+.app-mix .am-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.app-mix .am-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.app-mix .am-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-mix .am-pct{font-variant-numeric:tabular-nums;color:var(--cyan)}
+.app-mix input[type="range"]{width:100%;margin:0;cursor:pointer}
+
 /* Hardware & Disks/Net grids */
-.hw-cols{display:grid;grid-template-columns:1.05fr 0.95fr;gap:8px;align-items:start}
+.hw-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
 .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
 @media(max-width:740px){.hw-cols,.grid-2,.grid-3{grid-template-columns:1fr}}
@@ -229,10 +319,11 @@ th{text-align:left;font-size:10px;color:var(--dim);text-transform:uppercase;lett
 th.num,td.num{text-align:right}
 td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 
-/* Macropad */
+/* Scrollable Macropad */
+.macro-page{display:flex;flex-direction:column;gap:7px}
 .macro-top{
   flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:6px;flex-wrap:wrap;
+  flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px;
 }
 .groups{display:flex;gap:4px;flex-wrap:wrap}
 .gbtn{
@@ -249,23 +340,22 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
 .vol-bar span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
 
 .macros-grid{
-  flex:1 1 auto;min-height:0;
-  display:grid;gap:6px;
+  display:grid;gap:7px;
   grid-template-columns:repeat(6,minmax(0,1fr));
-  grid-auto-rows:minmax(0,1fr);
+  grid-auto-rows:98px;
 }
-@media(max-width:740px){.macros-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.macros-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px}}
 
 .mbtn{
   appearance:none;border:1px solid var(--line);border-radius:11px;
   background:linear-gradient(180deg,var(--btn-bg,#121c27),#0b1118);
   color:var(--txt);font:inherit;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  padding:5px 4px;cursor:pointer;min-width:0;min-height:0;position:relative;overflow:hidden;
+  padding:6px 4px;cursor:pointer;min-width:0;min-height:0;position:relative;overflow:hidden;
   transition:transform .08s ease,border-color .15s ease,filter .15s ease;
 }
 .mbtn:active{transform:scale(.94);filter:brightness(1.22);border-color:var(--cyan)}
-.mbtn .ico{font-size:clamp(20px,2.7vw,26px);line-height:1}
+.mbtn .ico{font-size:clamp(21px,2.7vw,27px);line-height:1}
 .mbtn .lbl{
   font-size:10.5px;line-height:1.15;text-align:center;color:#d6e2ef;font-weight:600;
   overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
@@ -276,11 +366,30 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
 .mbtn.done{border-color:var(--ok);box-shadow:0 0 12px rgba(52,211,153,.28) inset}
 .mbtn.err{border-color:var(--hot);box-shadow:0 0 12px rgba(248,113,113,.3) inset}
 
+/* Screen Recorder Dialog */
+dialog{
+  background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:14px;
+  padding:14px 16px;max-width:440px;width:90vw;box-shadow:0 18px 48px rgba(0,0,0,.7);
+}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dlg-head h3{margin:0;font-size:14px;font-weight:700}
+.dlg-close{appearance:none;border:1px solid var(--line);background:#101924;color:var(--dim);
+  border-radius:8px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer}
+.rec-choices{display:grid;grid-template-columns:1fr;gap:7px}
+.rec-opt{
+  appearance:none;border:1px solid var(--line);background:#0c141d;color:var(--txt);
+  border-radius:10px;padding:10px 12px;font:inherit;font-size:12.5px;font-weight:600;
+  text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+}
+.rec-opt:active{border-color:var(--cyan);background:#152536}
+.rec-opt small{color:var(--dim);font-weight:500}
+
 #toast{
   position:fixed;left:50%;bottom:12px;transform:translateX(-50%) translateY(18px);
   background:#132030;border:1px solid var(--line2);color:var(--txt);
   padding:7px 14px;border-radius:10px;font-size:12px;font-weight:600;
-  opacity:0;transition:.2s;pointer-events:none;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.5);
+  opacity:0;transition:.2s;pointer-events:none;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.5);
 }
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.bad{border-color:var(--hot);color:#ffd2d2}
@@ -296,6 +405,7 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
   </div>
   <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
   <div class="h-right">
+    <button id="recPill" class="rec-pill" title="Остановить запись">● REC <span id="recTime">00:00</span></button>
     <button id="micPill" class="pill-btn" title="Микрофон (вкл/выкл)">🎙️</button>
     <button id="volPill" class="pill-btn" title="Звук (вкл/выкл)">🔊 <span id="volVal">--%</span></button>
     <span id="clock" class="clock">--:--:--</span>
@@ -304,10 +414,10 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
 </header>
 
 <main class="pager" id="pager" tabindex="0">
-  <!-- Clone of Page 4 (Macropad) for seamless circular swipe left -->
-  <section class="page fit clone" id="cloneTail" data-slot="0" data-real="4" aria-hidden="true"></section>
+  <!-- Clone of Page 5 (Macropad) -->
+  <section class="page clone" id="cloneTail" data-slot="0" data-real="5" aria-hidden="true"></section>
 
-  <!-- Real Page 0: Overview (3 switchable styles) -->
+  <!-- Page 0: Overview -->
   <section class="page fit" id="p0" data-slot="1" data-real="0">
     <div class="ov-bar">
       <div class="style-pills" id="stylePills">
@@ -320,26 +430,60 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
     <div id="ovHost" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column"></div>
   </section>
 
-  <!-- Real Page 1: Hardware (cleaned, zero gaps) -->
-  <section class="page" id="p1" data-slot="2" data-real="1">
+  <!-- Page 1: Media & App Mixer -->
+  <section class="page fit" id="p1" data-slot="2" data-real="1">
+    <div class="media-head">
+      <div class="mh-left">
+        <span class="mh-time" id="mhTime">--:--</span>
+        <span class="mh-date" id="mhDate"></span>
+      </div>
+      <div class="mh-right">
+        <span class="mh-tag" id="mhModeTag">MUSIC</span>
+        <span class="mh-bat" id="mhBat">🔋 --%</span>
+        <button class="mix-toggle" id="mixToggle" title="Микшер приложений">🎛️ <span>Микшер</span></button>
+      </div>
+    </div>
+    <div id="mediaView" class="media-card">
+      <div class="cover-box" id="coverBox"><span class="note">🎵</span></div>
+      <div class="m-info">
+        <div class="m-app" id="mApp">НЕТ АКТИВНОГО ПЛЕЕРА</div>
+        <div class="m-title" id="mTitle">Ничего не воспроизводится</div>
+        <div class="m-artist" id="mArtist">Включи музыку или видео на ПК</div>
+        <div class="m-album" id="mAlbum"></div>
+        <div class="prog-wrap">
+          <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+          <div class="prog-times"><span id="posTime">0:00</span><span id="endTime">0:00</span></div>
+        </div>
+        <div class="m-ctrls">
+          <button class="cbtn" id="mPrev" title="Предыдущий">⏮</button>
+          <button class="cbtn play" id="mPlay" title="Плей / Пауза">▶</button>
+          <button class="cbtn" id="mNext" title="Следующий">⏭</button>
+        </div>
+      </div>
+    </div>
+    <div id="mixerView" class="mixer-wrap" style="display:none"></div>
+  </section>
+
+  <!-- Page 2: Hardware (balanced 2 columns) -->
+  <section class="page" id="p2" data-slot="3" data-real="2">
     <div class="hw-cols">
       <div class="col-stack" id="hwLeft"></div>
       <div class="col-stack" id="hwRight"></div>
     </div>
   </section>
 
-  <!-- Real Page 2: Disks & Network -->
-  <section class="page" id="p2" data-slot="3" data-real="2">
+  <!-- Page 3: Disks & Network -->
+  <section class="page" id="p3" data-slot="4" data-real="3">
     <div class="grid-3" id="dsGrid"></div>
   </section>
 
-  <!-- Real Page 3: Processes -->
-  <section class="page" id="p3" data-slot="4" data-real="3">
+  <!-- Page 4: Processes -->
+  <section class="page" id="p4" data-slot="5" data-real="4">
     <div class="grid-2" id="procGrid"></div>
   </section>
 
-  <!-- Real Page 4: Macropad -->
-  <section class="page fit" id="p4" data-slot="5" data-real="4">
+  <!-- Page 5: Scrollable Macropad -->
+  <section class="page macro-page" id="p5" data-slot="6" data-real="5">
     <div class="macro-top">
       <div class="groups" id="groups"></div>
       <div class="vol-bar">
@@ -351,15 +495,24 @@ td{padding:4px;border-bottom:1px solid #111b27;white-space:nowrap;overflow:hidde
     <div class="macros-grid" id="mgrid"></div>
   </section>
 
-  <!-- Clone of Page 0 (Overview) for seamless circular swipe right -->
-  <section class="page fit clone" id="cloneHead" data-slot="6" data-real="0" aria-hidden="true"></section>
+  <!-- Clone of Page 0 (Overview) -->
+  <section class="page fit clone" id="cloneHead" data-slot="7" data-real="0" aria-hidden="true"></section>
 </main>
+
+<dialog id="recDialog" closedby="any" aria-labelledby="recDlgTitle">
+  <div class="dlg-head">
+    <h3 id="recDlgTitle">Запись экрана (FFmpeg NVENC)</h3>
+    <button type="button" class="dlg-close" id="recDlgClose">Закрыть</button>
+  </div>
+  <div class="rec-choices" id="recChoices"></div>
+</dialog>
 
 <div id="toast"></div>
 
 <script>
 const $ = s => document.querySelector(s);
-const TITLES = ['Обзор', 'Железо', 'Диски и Сеть', 'Процессы', 'Макропад'];
+const TITLES = ['Обзор', 'Медиа', 'Железо', 'Диски и Сеть', 'Процессы', 'Макропад'];
+const PAGE_COUNT = TITLES.length;
 const HIST = { cpu: [], gpu: [], fps: [] };
 const MAX_HIST = 60;
 const pushHist = (arr, val) => {
@@ -382,6 +535,11 @@ const fmtRate = bps => {
   if (bps >= 1048576) return fmt(bps / 1048576) + ' MB/s';
   if (bps >= 1024) return fmt(bps / 1024) + ' KB/s';
   return Math.round(bps) + ' B/s';
+};
+const fmtMMSS = sec => {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
 };
 const fmtUptime = sec => {
   if (!sec || sec < 0) return '';
@@ -477,9 +635,7 @@ function extractMetrics(d) {
     .filter(x => x.t != null).sort((a,b) => b.t - a.t)[0];
 
   const fans = [];
-  if (sio) {
-    sio.sensors.filter(s => s.type === 'Fan' && s.value > 0).forEach(s => fans.push({ name: s.name, rpm: Math.round(s.value) }));
-  }
+  if (sio) sio.sensors.filter(s => s.type === 'Fan' && s.value > 0).forEach(s => fans.push({ name: s.name, rpm: Math.round(s.value) }));
   if (gFan1 && gFan1.value > 0) fans.push({ name: 'GPU Fan 1', rpm: Math.round(gFan1.value) });
   if (gFan2 && gFan2.value > 0) fans.push({ name: 'GPU Fan 2', rpm: Math.round(gFan2.value) });
 
@@ -497,7 +653,6 @@ function renderOverview(d) {
   pushHist(HIST.gpu, m.gLoad ? m.gLoad.value : 0);
   pushHist(HIST.fps, m.fps.active ? m.fps.fps : 0);
 
-  // Header mini FPS indicator
   if (m.fps.active && m.fps.fps > 0) {
     $('#fpsMini').innerHTML = `${esc(m.fps.app || '3D')} (${esc(m.fps.runtime || 'DX')}) · <b>${fmt(m.fps.fps)} FPS</b> · 1% ${fmt(m.fps.fps1)} · 0.1% ${fmt(m.fps.fps01)}`;
   } else {
@@ -591,19 +746,12 @@ function renderOverview(d) {
       <div class="g-ring">${ringSvg(pct, color)}<div class="g-val"><b>${fmt(pct)}%</b><span>${label}</span></div></div>
       <div class="g-sub">${sub}</div>
     </div>`;
-
-    const cPct = m.cLoad?.value || 0;
-    const gPct = m.gLoad?.value || 0;
-    const rPct = m.mLoad?.value || 0;
-    const vPct = m.vPct || 0;
-
     const top = `<div class="gauges-top">
-      ${gRing('CPU', cPct, (m.cTemp ? fmt(m.cTemp.value) + '°C' : '—'), `${fmt(m.cPow?.value)} W · ${fmt(m.cClk?.value)} MHz`, '#38bdf8')}
-      ${gRing('GPU', gPct, (m.gTemp ? fmt(m.gTemp.value) + '°C' : '—'), `${fmt(m.gPow?.value)} W · Hot ${fmt(m.gHot?.value)}°`, '#34d399')}
-      ${gRing('RAM', rPct, `${fmt(m.mUsed?.value)} GB`, `из ${fmt(m.mTotGb)} GB · ${m.dimmTemps.map(t=>Math.round(t.value)+'°').join('/')}`, '#a78bfa')}
-      ${gRing('VRAM', vPct, `${m.vUsed ? fmt(m.vUsed.value/1024) : '—'} GB`, `из ${m.vTot ? fmt(m.vTot.value/1024) : '—'} GB · ${fmt(m.gMemT?.value)}°C`, '#fbbf24')}
+      ${gRing('CPU', m.cLoad?.value || 0, (m.cTemp ? fmt(m.cTemp.value) + '°C' : '—'), `${fmt(m.cPow?.value)} W · ${fmt(m.cClk?.value)} MHz`, '#38bdf8')}
+      ${gRing('GPU', m.gLoad?.value || 0, (m.gTemp ? fmt(m.gTemp.value) + '°C' : '—'), `${fmt(m.gPow?.value)} W · Hot ${fmt(m.gHot?.value)}°`, '#34d399')}
+      ${gRing('RAM', m.mLoad?.value || 0, `${fmt(m.mUsed?.value)} GB`, `из ${fmt(m.mTotGb)} GB · ${m.dimmTemps.map(t=>Math.round(t.value)+'°').join('/')}`, '#a78bfa')}
+      ${gRing('VRAM', m.vPct || 0, `${m.vUsed ? fmt(m.vUsed.value/1024) : '—'} GB`, `из ${m.vTot ? fmt(m.vTot.value/1024) : '—'} GB · ${fmt(m.gMemT?.value)}°C`, '#fbbf24')}
     </div>`;
-
     const vrm = m.sio ? pick(m.sio, 'Temperature', /VRM MOS/i, true) : null;
     const pch = m.sio ? pick(m.sio, 'Temperature', /^PCH$/i, true) : null;
     const tempsCard = `<div class="card">
@@ -617,17 +765,15 @@ function renderOverview(d) {
         <div class="kv"><span>PCH / SSD</span><b>${fmt(pch?.value)}<small>°/${m.hottest ? Math.round(m.hottest.t)+'°' : '—'}</small></b></div>
       </div>
     </div>`;
-
     const fansCard = `<div class="card">
       <div class="c-head"><span class="c-title">Обороты вентиляторов (RPM)</span><span class="badge">${m.fans.length} акт.</span></div>
       ${m.fans.slice(0, 6).map(f => `<div class="row"><span class="k">${esc(f.name)}</span><span class="v">${f.rpm} <small>RPM</small></span></div>`).join('')}
     </div>`;
-
     $('#ovHost').innerHTML = `<div class="ov-gauges-wrap">${top}<div class="gauges-bot">${tempsCard}${fansCard}</div></div>`;
     return;
   }
 
-  // Style 1: Standard
+  // Standard
   const coreBarsHtml = m.threads.slice(0, 16).map(t => {
     const v = Math.max(2, Math.min(100, t.value || 0));
     return `<div class="cb${v >= 80 ? ' warm' : ''}"><i style="height:${v}%"></i></div>`;
@@ -713,80 +859,233 @@ function renderOverview(d) {
   $('#ovHost').innerHTML = `<div class="ov-grid">${cpuHtml}${gpuHtml}<div class="col-stack">${ramCard}${netCard}${sysCard}</div></div>`;
 }
 
-/* ---------- Page 1: Hardware (verified sensors only, zero gaps) ---------- */
+/* ---------- Page 1: Media & App Mixer ---------- */
+let mixerOpen = false;
+let lastCoverVer = -1;
+let appDraggingPid = null;
+let browserBat = null;
+if (navigator.getBattery) {
+  navigator.getBattery().then(b => {
+    browserBat = b;
+    const upd = () => updatePhoneBat(window.__lastData?.sys?.phone);
+    b.addEventListener('levelchange', upd);
+    b.addEventListener('chargingchange', upd);
+  }).catch(() => {});
+}
+
+function updatePhoneBat(phone) {
+  const lvl = (phone && phone.level >= 0) ? phone.level : (browserBat ? Math.round(browserBat.level * 100) : null);
+  const tmp = (phone && phone.temp > 0) ? `${phone.temp}°C` : '';
+  const chg = (phone && phone.charging) || browserBat?.charging ? '⚡' : '';
+  let txt = lvl !== null ? `${chg}🔋 ${lvl}%` : '🔋 --%';
+  if (tmp) txt += ` · ${tmp}`;
+  $('#mhBat').innerHTML = `${esc(txt)} <span class="bdot"></span>`;
+}
+
+function renderMedia(d) {
+  const now = new Date();
+  $('#mhTime').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  $('#mhDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const sys = d.sys || {};
+  updatePhoneBat(sys.phone);
+  const med = sys.media || {};
+
+  $('#mhModeTag').textContent = mixerOpen ? 'MIXER' : (med.active ? med.app : 'MUSIC');
+
+  if (!mixerOpen) {
+    $('#mApp').textContent = med.active ? med.app : 'НЕТ АКТИВНОГО ПЛЕЕРА';
+    $('#mTitle').textContent = med.active && med.title ? med.title : 'Ничего не воспроизводится';
+    $('#mArtist').textContent = med.active && med.artist ? med.artist : 'Включи музыку или видео на ПК';
+    $('#mAlbum').textContent = med.album || '';
+    $('#mPlay').textContent = med.status === 'Playing' ? '⏸' : '▶';
+
+    const end = med.endSec || 0, pos = Math.min(end || 0, med.posSec || 0);
+    const pct = end > 0 ? Math.max(0, Math.min(100, (pos / end) * 100)) : 0;
+    $('#progFill').style.width = pct.toFixed(1) + '%';
+    $('#posTime').textContent = fmtMMSS(pos);
+    $('#endTime').textContent = fmtMMSS(end);
+    window.__curMediaEnd = end;
+
+    if (med.hasCover) {
+      if (med.coverVer !== lastCoverVer) {
+        lastCoverVer = med.coverVer;
+        $('#coverBox').innerHTML = `<img src="/api/cover?v=${med.coverVer}" alt="Cover">`;
+      }
+    } else if (lastCoverVer !== 0) {
+      lastCoverVer = 0;
+      $('#coverBox').innerHTML = '<span class="note">🎵</span>';
+    }
+  } else {
+    renderAppMixer(sys);
+  }
+}
+
+function renderAppMixer(sys) {
+  const wrap = $('#mixerView');
+  const sessions = sys.sessions || [];
+  if (appDraggingPid !== null) return; // Don't rebuild sliders while user is dragging one!
+
+  const mVol = sys.vol >= 0 ? sys.vol : 50;
+  const mMuted = !!sys.muted;
+  let html = `<div class="mixer-master">
+    <button class="pill-btn ${mMuted ? 'muted-on' : ''}" id="mxMasterMute">${mMuted ? '🔇' : '🔊'} Общая: ${mMuted ? 'MUTE' : mVol + '%'}</button>
+    <input type="range" min="0" max="100" value="${mVol}" id="mxMasterRange" style="flex:1;min-width:140px">
+    <button class="pill-btn ${sys.micMuted ? 'muted-on' : ''}" id="mxMicMute">${sys.micMuted ? '🎙️✖ Микрофон выкл' : '🎙️ Микрофон вкл'}</button>
+  </div>`;
+
+  if (!sessions.length) {
+    html += '<div class="card">Нет активных аудио-приложений</div>';
+  } else {
+    html += '<div class="mixer-grid">' + sessions.map(s => `<div class="app-mix" data-pid="${s.pid}">
+      <button class="am-mute ${s.muted ? 'off' : ''}" data-pid="${s.pid}">${s.muted ? '🔇' : '🔊'}</button>
+      <div class="am-mid">
+        <div class="am-top"><span class="am-name">${esc(s.name)}</span><span class="am-pct">${s.muted ? 'MUTE' : s.vol + '%'}</span></div>
+        <input type="range" min="0" max="100" value="${s.vol}" data-pid="${s.pid}">
+      </div>
+    </div>`).join('') + '</div>';
+  }
+  wrap.innerHTML = html;
+
+  const mmr = $('#mxMasterRange');
+  if (mmr) {
+    mmr.addEventListener('pointerdown', e => { appDraggingPid = -1; e.stopPropagation(); pager.style.overflowX = 'hidden'; });
+    const endM = () => { appDraggingPid = null; pager.style.overflowX = 'auto'; };
+    mmr.addEventListener('pointerup', endM);
+    mmr.addEventListener('pointercancel', endM);
+    mmr.addEventListener('input', () => {
+      postAction({ id: 'volset', value: Number(mmr.value) });
+    });
+  }
+  const mmm = $('#mxMasterMute');
+  if (mmm) mmm.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'volmute' }).then(() => tick()); };
+  const micm = $('#mxMicMute');
+  if (micm) micm.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'micmute' }).then(() => tick()); };
+
+  wrap.querySelectorAll('.am-mute').forEach(btn => {
+    btn.onclick = () => {
+      navigator.vibrate?.(15);
+      postAction({ id: 'appmute', pid: Number(btn.dataset.pid) }).then(() => tick());
+    };
+  });
+  wrap.querySelectorAll('.app-mix input[type="range"]').forEach(rng => {
+    let tm = null;
+    rng.addEventListener('pointerdown', e => {
+      appDraggingPid = Number(rng.dataset.pid);
+      e.stopPropagation();
+      pager.style.overflowX = 'hidden';
+    });
+    const endA = () => { appDraggingPid = null; pager.style.overflowX = 'auto'; };
+    rng.addEventListener('pointerup', endA);
+    rng.addEventListener('pointercancel', endA);
+    rng.addEventListener('input', () => {
+      const pid = Number(rng.dataset.pid), val = Number(rng.value);
+      rng.closest('.am-mid').querySelector('.am-pct').textContent = val + '%';
+      clearTimeout(tm);
+      tm = setTimeout(() => postAction({ id: 'appvol', pid, value: val }), 50);
+    });
+  });
+}
+
+$('#mixToggle').onclick = () => {
+  mixerOpen = !mixerOpen;
+  $('#mixToggle').classList.toggle('on', mixerOpen);
+  $('#mediaView').style.display = mixerOpen ? 'none' : 'flex';
+  $('#mixerView').style.display = mixerOpen ? 'flex' : 'none';
+  if (window.__lastData) renderMedia(window.__lastData);
+};
+$('#mPlay').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_toggle' }).then(() => setTimeout(tick, 180)); };
+$('#mPrev').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_prev' }).then(() => setTimeout(tick, 220)); };
+$('#mNext').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_next' }).then(() => setTimeout(tick, 220)); };
+$('#progTrack').addEventListener('click', e => {
+  const end = window.__curMediaEnd || 0;
+  if (end <= 0) return;
+  const r = $('#progTrack').getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  postAction({ id: 'media_seek', value: Math.round(ratio * end) }).then(() => setTimeout(tick, 200));
+});
+
+/* ---------- Page 2: Hardware (balanced 2 columns) ---------- */
 function renderHardware(d) {
   const hws = d.hardware || [];
   const cpu = hws.find(h => h.type === 'Cpu');
   const sio = hws.find(h => h.type === 'SuperIO');
-  const mems = hws.filter(h => h.type === 'Memory');
-  const gpus = hws.filter(h => /^Gpu/.test(h.type));
-  let left = '', right = '';
+  const memTotal = hws.filter(h => h.type === 'Memory' && /Memory$/i.test(h.name));
+  const dimms = hws.filter(h => h.type === 'Memory' && !/Memory$/i.test(h.name));
+  const nvidiaGpus = hws.filter(h => h.type === 'GpuNvidia');
+  const otherGpus = hws.filter(h => /^Gpu/.test(h.type) && h.type !== 'GpuNvidia');
+
+  const blocksLeft = [];
+  const blocksRight = [];
 
   if (cpu) {
     const loads = cpu.sensors.filter(s => s.type === 'Load' && /^CPU Core #\d+$/i.test(s.name));
     const clks = cpu.sensors.filter(s => s.type === 'Clock' && /^Core #\d+$/i.test(s.name));
-    left += `<div class="card"><div class="c-head"><span class="c-title">Ядра и потоки · ${esc(cpu.name)}</span><span class="badge cyan">${loads.length} потоков</span></div>
+    blocksLeft.push(`<div class="card"><div class="c-head"><span class="c-title">Ядра и потоки · ${esc(cpu.name)}</span><span class="badge cyan">${loads.length} потоков</span></div>
       <div class="thread-grid">` + loads.map((l, idx) => {
         const c = clks[Math.floor(idx / 2)];
         const v = Math.max(0, Math.min(100, l.value || 0));
         return `<div class="t-cell"><div class="top"><span>#${idx+1}${c ? ' · ' + Math.round(c.value) : ''}</span><b>${Math.round(v)}%</b></div>
           <div class="bar ${loadClass(v)}"><i style="width:${v}%"></i></div></div>`;
-      }).join('') + `</div></div>`;
+      }).join('') + `</div></div>`);
   }
 
   if (sio) {
-    // Only REAL live SuperIO sensors: Fans (>0 RPM) and genuine board temperatures (filter out -40, PCIe x1, M2 #1 floating pins, stuck 50% Control, and bogus Voltages)
     const fans = sio.sensors.filter(s => s.type === 'Fan' && s.value > 0);
     const temps = sio.sensors.filter(s =>
       s.type === 'Temperature' && s.value > 0 && s.value < 120 &&
       !/^CPU$|^PCIe x1$|^M2 #1$/i.test(s.name)
     );
-    left += `<div class="card"><div class="c-head"><span class="c-title">Плата и реальные кулеры · ${esc(sio.name)}</span><span class="badge">${fans.length} кулеров</span></div>`;
-    temps.forEach(s => {
-      left += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>°C</small></span></div>`;
-    });
+    let h = `<div class="card"><div class="c-head"><span class="c-title">Плата и реальные кулеры · ${esc(sio.name)}</span><span class="badge">${fans.length} кулеров</span></div>`;
+    temps.forEach(s => { h += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>°C</small></span></div>`; });
     fans.forEach(s => {
       const pct = Math.min(100, (s.value / 2500) * 100);
-      left += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${Math.round(s.value)}<small>RPM</small></span></div>
-        <div class="bar"><i style="width:${pct}%"></i></div>`;
+      h += `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${Math.round(s.value)}<small>RPM</small></span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
     });
-    left += `</div>`;
+    h += `</div>`;
+    blocksRight.push(h);
   }
 
-  gpus.forEach(g => {
+  const gpuCard = g => {
     const interesting = g.sensors.filter(s =>
       s.value !== null && s.value > 0 &&
       !/^D3D |Fullscreen FPS|Control/i.test(s.name) &&
       (s.type === 'Temperature' || s.type === 'Power' || s.type === 'Clock' || s.type === 'Fan' || s.type === 'Load' || s.type === 'Throughput')
     );
-    if (!interesting.length) return;
-    right += `<div class="card"><div class="c-head"><span class="c-title">${esc(g.name)}</span></div>` +
-      interesting.slice(0, 14).map(s => {
+    if (!interesting.length) return '';
+    return `<div class="card"><div class="c-head"><span class="c-title">${esc(g.name)}</span></div>` +
+      interesting.slice(0, 12).map(s => {
         if (s.type === 'Throughput') return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmtRate(s.value)}</span></div>`;
         const u = s.type === 'Temperature' ? '°C' : s.type === 'Power' ? 'W' : s.type === 'Clock' ? 'MHz' : s.type === 'Fan' ? 'RPM' : '%';
         return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>${u}</small></span></div>`;
       }).join('') + `</div>`;
-  });
+  };
 
-  mems.forEach(m => {
+  nvidiaGpus.forEach(g => { const c = gpuCard(g); if (c) blocksLeft.push(c); });
+  otherGpus.forEach(g => { const c = gpuCard(g); if (c) blocksRight.push(c); });
+
+  const memCard = m => {
     const list = m.sensors.filter(s =>
       s.value !== null && s.value > 0 &&
       !/Limit|Resolution|_dlr|tCKAVG/i.test(s.name) &&
       (s.type === 'Data' || s.type === 'Load' || s.type === 'Temperature' || s.type === 'Timing')
     );
-    if (!list.length) return;
-    right += `<div class="card"><div class="c-head"><span class="c-title">${esc(m.name)}</span></div>` +
+    if (!list.length) return '';
+    return `<div class="card"><div class="c-head"><span class="c-title">${esc(m.name)}</span></div>` +
       list.map(s => {
         const u = s.type === 'Temperature' ? '°C' : s.type === 'Data' ? 'GB' : s.type === 'Load' ? '%' : 'ns';
         return `<div class="row"><span class="k">${esc(s.name)}</span><span class="v">${fmt(s.value)}<small>${u}</small></span></div>`;
       }).join('') + `</div>`;
-  });
+  };
 
-  $('#hwLeft').innerHTML = left || '<div class="card">Нет данных CPU/Платы</div>';
-  $('#hwRight').innerHTML = right || '<div class="card">Нет данных GPU/ОЗУ</div>';
+  memTotal.forEach(m => { const c = memCard(m); if (c) blocksLeft.push(c); });
+  dimms.forEach(m => { const c = memCard(m); if (c) blocksRight.push(c); });
+
+  $('#hwLeft').innerHTML = blocksLeft.join('') || '<div class="card">Нет данных</div>';
+  $('#hwRight').innerHTML = blocksRight.join('') || '<div class="card">Нет данных</div>';
 }
 
-/* ---------- Page 2: Disks & Network ---------- */
+/* ---------- Page 3: Disks & Network ---------- */
 function renderDisksNet(d) {
   const hws = d.hardware || [];
   const disks = hws.filter(h => h.type === 'Storage');
@@ -832,7 +1131,7 @@ function renderDisksNet(d) {
   $('#dsGrid').innerHTML = html || '<div class="card">Нет дисков/сети</div>';
 }
 
-/* ---------- Page 3: Processes ---------- */
+/* ---------- Page 4: Processes ---------- */
 function renderProcs(d) {
   const sys = d.sys || {};
   const makeTable = (title, list) => `<div class="card">
@@ -843,20 +1142,27 @@ function renderProcs(d) {
   $('#procGrid').innerHTML = makeTable('Топ по CPU', sys.topCpu) + makeTable('Топ по памяти', sys.topMem);
 }
 
-/* ---------- Audio Sync ---------- */
+/* ---------- Audio Sync & Header Controls ---------- */
 const volRange = $('#volRange');
 const volNum = $('#volNum');
 const volVal = $('#volVal');
 const volPill = $('#volPill');
 const micPill = $('#micPill');
+const recPill = $('#recPill');
 const muteBtn = $('#muteBtn');
 let volDragging = false;
 
-function syncAudio(sys) {
+function syncAudioAndRec(sys) {
   if (!sys) return;
   if (sys.micMuted !== undefined) {
     micPill.textContent = sys.micMuted ? '🎙️✖' : '🎙️';
     micPill.classList.toggle('muted-on', !!sys.micMuted);
+  }
+  if (sys.rec && sys.rec.active) {
+    recPill.classList.add('on');
+    $('#recTime').textContent = fmtMMSS(sys.rec.sec);
+  } else {
+    recPill.classList.remove('on');
   }
   if (sys.vol === undefined || sys.vol < 0) return;
   const muted = !!sys.muted;
@@ -878,6 +1184,13 @@ async function postAction(payload) {
   return r.json();
 }
 
+recPill.onclick = () => {
+  navigator.vibrate?.(18);
+  postAction({ id: 'rec_stop' }).then(res => {
+    showToast(res.ok ? 'Запись сохранена' : (res.error || 'Ошибка'), !res.ok);
+    tick();
+  });
+};
 micPill.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'micmute' }).then(() => tick()); };
 volPill.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'volmute' }).then(() => tick()); };
 muteBtn.onclick = () => { navigator.vibrate?.(15); postAction({ id: 'volmute' }).then(() => tick()); };
@@ -928,12 +1241,13 @@ async function tick() {
     if (d.sys) {
       if (d.sys.host) $('#host').textContent = d.sys.host;
       if (d.sys.uptimeSec) $('#uptime').textContent = 'up ' + fmtUptime(d.sys.uptimeSec);
-      syncAudio(d.sys);
+      syncAudioAndRec(d.sys);
     }
     renderOverview(d);
-    if (curPage === 1) renderHardware(d);
-    else if (curPage === 2) renderDisksNet(d);
-    else if (curPage === 3) renderProcs(d);
+    if (curPage === 1) renderMedia(d);
+    else if (curPage === 2) renderHardware(d);
+    else if (curPage === 3) renderDisksNet(d);
+    else if (curPage === 4) renderProcs(d);
     syncClones();
     window.__lastData = d;
   } catch {
@@ -964,8 +1278,8 @@ function mirrorInto(src, dst) {
 }
 
 function syncClones() {
-  if (curPage === 0) mirrorInto($('#p4'), cloneTail);
-  if (curPage === 4) mirrorInto($('#p0'), cloneHead);
+  if (curPage === 0) mirrorInto($('#p5'), cloneTail);
+  if (curPage === PAGE_COUNT - 1) mirrorInto($('#p0'), cloneHead);
 }
 
 function setActive(i) {
@@ -977,9 +1291,10 @@ function setActive(i) {
     else b.removeAttribute('aria-current');
   });
   if (window.__lastData) {
-    if (i === 1) renderHardware(window.__lastData);
-    else if (i === 2) renderDisksNet(window.__lastData);
-    else if (i === 3) renderProcs(window.__lastData);
+    if (i === 1) renderMedia(window.__lastData);
+    else if (i === 2) renderHardware(window.__lastData);
+    else if (i === 3) renderDisksNet(window.__lastData);
+    else if (i === 4) renderProcs(window.__lastData);
   }
   syncClones();
 }
@@ -991,20 +1306,20 @@ function jumpSlot(slot) {
 }
 
 function goTo(i, smooth = true) {
-  const slot = i + 1; // real pages occupy slots 1..5
-  pager.scrollTo({ left: slot * pager.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
-  setActive(((i % 5) + 5) % 5);
+  const real = ((i % PAGE_COUNT) + PAGE_COUNT) % PAGE_COUNT;
+  pager.scrollTo({ left: (real + 1) * pager.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+  setActive(real);
 }
 
 function handleSettledSlot(slot) {
   if (jumping) return;
   if (slot === 0) {
-    setActive(4);
-    jumpSlot(5);
-  } else if (slot === 6) {
+    setActive(PAGE_COUNT - 1);
+    jumpSlot(PAGE_COUNT);
+  } else if (slot === PAGE_COUNT + 1) {
     setActive(0);
     jumpSlot(1);
-  } else if (slot >= 1 && slot <= 5) {
+  } else if (slot >= 1 && slot <= PAGE_COUNT) {
     const real = slot - 1;
     if (real !== curPage) setActive(real);
   }
@@ -1029,11 +1344,11 @@ pager.addEventListener('scroll', () => {
 window.addEventListener('resize', () => jumpSlot(curPage + 1));
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') {
-    if (curPage === 4) { pager.scrollTo({ left: 6 * pager.clientWidth, behavior: 'smooth' }); }
+    if (curPage === PAGE_COUNT - 1) pager.scrollTo({ left: (PAGE_COUNT + 1) * pager.clientWidth, behavior: 'smooth' });
     else goTo(curPage + 1);
   }
   if (e.key === 'ArrowLeft') {
-    if (curPage === 0) { pager.scrollTo({ left: 0, behavior: 'smooth' }); }
+    if (curPage === 0) pager.scrollTo({ left: 0, behavior: 'smooth' });
     else goTo(curPage - 1);
   }
 });
@@ -1065,6 +1380,50 @@ $('#fs').onclick = async () => {
   } catch {}
 };
 
+/* ---------- Screen Recording Modal ---------- */
+const recDialog = $('#recDialog');
+$('#recDlgClose').onclick = () => recDialog.close();
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  recDialog.addEventListener('click', ev => {
+    if (ev.target !== recDialog) return;
+    const r = recDialog.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
+      recDialog.close();
+    }
+  });
+}
+
+function openRecDialog() {
+  const sys = window.__lastData?.sys || {};
+  if (sys.rec && sys.rec.active) {
+    postAction({ id: 'rec_stop' }).then(res => {
+      showToast(res.ok ? 'Запись сохранена: ' + (sys.rec.file || '') : (res.error || 'Ошибка'), !res.ok);
+      tick();
+    });
+    return;
+  }
+  const screens = sys.screens || [{ idx: 0, name: 'Главный экран', primary: true }];
+  const box = $('#recChoices');
+  let html = screens.map(s => `<button type="button" class="rec-opt" data-target="screen:${s.idx}">
+    <span>${esc(s.name)}</span><small>${s.primary ? 'Основной' : 'Монитор'}</small>
+  </button>`).join('');
+  html += `<button type="button" class="rec-opt" data-target="all">
+    <span>Все ${screens.length} экрана сразу</span><small>VirtualScreen</small>
+  </button>`;
+  box.innerHTML = html;
+  box.querySelectorAll('.rec-opt').forEach(btn => {
+    btn.onclick = () => {
+      recDialog.close();
+      navigator.vibrate?.(20);
+      postAction({ id: 'rec_start', target: btn.dataset.target }).then(res => {
+        showToast(res.ok ? 'Запись экрана запущена' : ('Ошибка: ' + (res.error || 'ffmpeg')), !res.ok);
+        tick();
+      });
+    };
+  });
+  recDialog.showModal();
+}
+
 /* ---------- Macropad ---------- */
 const toast = $('#toast');
 let toastTimer = null;
@@ -1072,13 +1431,17 @@ function showToast(text, bad) {
   toast.textContent = text;
   toast.className = 'show' + (bad ? ' bad' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.className = ''; }, 1400);
+  toastTimer = setTimeout(() => { toast.className = ''; }, 1600);
 }
 
 let allMacros = [];
 let activeGroup = 'Все';
 
 async function runAction(a, el) {
+  if (a.kind === 'rec_pick') {
+    openRecDialog();
+    return;
+  }
   navigator.vibrate?.(18);
   try {
     const res = await postAction({ id: a.id });
@@ -1143,7 +1506,6 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
-// Initialize at real slot 1 (Overview)
 jumpSlot(1);
 setActive(0);
 loadMacros();

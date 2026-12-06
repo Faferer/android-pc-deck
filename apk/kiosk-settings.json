@@ -15,5 +15,6 @@
   "appearance.show_loading_progress_bar": false,
   "device.keep_screen_on": true,
   "device.rotation": "ROTATION_90",
+  "js_scripts.enable_battery_api": true,
   "js_scripts.enable_vibration_api": true
 }

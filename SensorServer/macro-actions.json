@@ -7,9 +7,9 @@
   { "id": "volup", "label": "Громче", "icon": "🔊", "kind": "key", "arg": "VolumeUp", "color": "#162b38", "group": "Медиа" },
 
   { "id": "micmute", "label": "Микрофон", "icon": "🎙️", "kind": "mic", "arg": "mute", "color": "#361e2e", "group": "Медиа" },
-  { "id": "mixer", "label": "Микшер звука", "icon": "🎚️", "kind": "run", "arg": "ms-settings:apps-volume", "color": "#162b38", "group": "Медиа" },
   { "id": "snip", "label": "Ножницы", "icon": "✂️", "kind": "key", "arg": "Win+Shift+S", "color": "#18332c", "group": "Система" },
-  { "id": "screenshot", "label": "Скриншот PNG", "icon": "📸", "kind": "screenshot", "arg": "", "color": "#18332c", "group": "Система" },
+  { "id": "rec_pick", "label": "Запись экрана", "icon": "⏺️", "kind": "rec_pick", "arg": "", "color": "#3d1b22", "group": "Система" },
+  { "id": "rec_stop", "label": "Выкл запись", "icon": "⏹️", "kind": "rec_stop", "arg": "", "color": "#2b2029", "group": "Система" },
   { "id": "clip", "label": "Буфер обмена", "icon": "📋", "kind": "key", "arg": "Win+V", "color": "#1c273b", "group": "Система" },
   { "id": "desktop", "label": "Свернуть всё", "icon": "🖥", "kind": "key", "arg": "Win+D", "color": "#1c273b", "group": "Система" },
 
@@ -18,5 +18,19 @@
   { "id": "explorer", "label": "Проводник", "icon": "📁", "kind": "run", "arg": "explorer.exe", "color": "#2d261c", "group": "Программы" },
   { "id": "terminal", "label": "Терминал", "icon": "⌨", "kind": "run", "arg": "wt.exe", "color": "#2d261c", "group": "Программы" },
   { "id": "monoff", "label": "Погасить экран", "icon": "🌑", "kind": "monoff", "arg": "", "color": "#2c2238", "group": "Питание" },
-  { "id": "lock", "label": "Блокировка", "icon": "🔒", "kind": "lock", "arg": "", "color": "#342038", "group": "Питание" }
+  { "id": "lock", "label": "Блокировка", "icon": "🔒", "kind": "lock", "arg": "", "color": "#342038", "group": "Питание" },
+
+  { "id": "github", "label": "Мой GitHub", "icon": "🐙", "kind": "run", "arg": "https://github.com/Faferer", "color": "#192230", "group": "Ссылки" },
+  { "id": "youtube", "label": "YouTube", "icon": "▶️", "kind": "run", "arg": "https://www.youtube.com", "color": "#38181c", "group": "Ссылки" },
+  { "id": "ytmusic", "label": "YT Music", "icon": "🎵", "kind": "run", "arg": "https://music.youtube.com", "color": "#361a24", "group": "Ссылки" },
+  { "id": "tpu", "label": "Расписание ТПУ", "icon": "🎓", "kind": "tpu_rasp", "arg": "", "color": "#143025", "group": "Ссылки" },
+  { "id": "gmail", "label": "Gmail", "icon": "✉️", "kind": "run", "arg": "https://mail.google.com/mail/u/0/#inbox", "color": "#2d2026", "group": "Ссылки" },
+  { "id": "wb", "label": "Wildberries", "icon": "🟣", "kind": "run", "arg": "https://www.wildberries.ru", "color": "#2d1a38", "group": "Ссылки" },
+
+  { "id": "ozon", "label": "Ozon", "icon": "🔵", "kind": "run", "arg": "https://www.ozon.ru", "color": "#152642", "group": "Ссылки" },
+  { "id": "ali", "label": "AliExpress", "icon": "🟠", "kind": "run", "arg": "https://aliexpress.ru", "color": "#382218", "group": "Ссылки" },
+  { "id": "avito", "label": "Avito", "icon": "🟢", "kind": "run", "arg": "https://www.avito.ru", "color": "#183028", "group": "Ссылки" },
+  { "id": "mixer", "label": "Микшер Windows", "icon": "🎚️", "kind": "run", "arg": "ms-settings:apps-volume", "color": "#162b38", "group": "Редкое" },
+  { "id": "rec_main", "label": "Запись: Главный", "icon": "🎥", "kind": "rec_start", "arg": "primary", "color": "#2f1b24", "group": "Редкое" },
+  { "id": "sleep", "label": "Сон ПК", "icon": "💤", "kind": "sleep", "arg": "", "color": "#271b30", "group": "Питание" }
 ]
