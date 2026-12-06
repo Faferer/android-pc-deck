@@ -266,11 +266,11 @@ header{
 }
 .prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
 
-.m-ctrls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:4px}
+.m-ctrls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:4px}
 .cbtn{
   appearance:none;border:0;background:transparent;color:#d6e3f0;
-  width:44px;height:44px;border-radius:50%;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;transition:transform .08s,background .15s;
+  width:42px;height:42px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:transform .08s,background .15s,color .15s;
 }
 .cbtn:active{transform:scale(.92);background:#1b2838}
 .cbtn.play{
@@ -278,6 +278,8 @@ header{
   box-shadow:0 4px 18px rgba(79,168,255,.35);
 }
 .cbtn.play:active{filter:brightness(1.1)}
+.cbtn.liked{color:var(--ok);background:#122b23}
+.cbtn.disliked{color:var(--hot);background:#2b1417}
 .m-app-vol{
   display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 10px;
   background:#0a1119;border:1px solid #162231;border-radius:10px;
@@ -285,8 +287,11 @@ header{
 .m-app-vol button{
   appearance:none;border:0;background:transparent;color:var(--txt);font-size:15px;cursor:pointer;padding:0 2px;
 }
+.m-app-vol .vol-src{
+  font-size:9.5px;font-weight:700;color:var(--cyan);background:#112334;padding:2px 5px;border-radius:5px;white-space:nowrap;
+}
 .m-app-vol input[type="range"]{flex:1;margin:0;cursor:pointer}
-.m-app-vol span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim);min-width:34px;text-align:right}
+.m-app-vol span.vol-pct{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim);min-width:34px;text-align:right}
 
 /* App Mixer inside Media Page */
 .mixer-wrap{
@@ -469,6 +474,9 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
           <div class="prog-times"><span id="posTime">0:00</span><span id="endTime">0:00</span></div>
         </div>
         <div class="m-ctrls">
+          <button class="cbtn" id="mDislike" title="Не нравится" aria-label="Дизлайк" style="display:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+          </button>
           <button class="cbtn" id="mPrev" title="Предыдущий" aria-label="Предыдущий">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
           </button>
@@ -478,11 +486,15 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
           <button class="cbtn" id="mNext" title="Следующий" aria-label="Следующий">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
           </button>
+          <button class="cbtn" id="mLike" title="Нравится" aria-label="Лайк" style="display:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+          </button>
         </div>
         <div class="m-app-vol" id="mAppVol" style="display:none">
           <button id="mAppMute" title="Звук этого плеера">🔊</button>
+          <span class="vol-src" id="mVolSrc">APP</span>
           <input id="mAppRange" type="range" min="0" max="100" value="100" aria-label="Громкость плеера">
-          <span id="mAppPct">100%</span>
+          <span class="vol-pct" id="mAppPct">100%</span>
         </div>
       </div>
     </div>
@@ -893,6 +905,7 @@ let lastCoverVer = -1;
 let appDraggingPid = null;
 let mediaVolDragging = false;
 let curMediaPid = null;
+let curYtMode = false;
 let seekLockUntil = 0;
 let mediaState = { status: 'Stopped', posSec: 0, endSec: 0, seekable: false, syncedAt: Date.now() };
 let browserBat = null;
@@ -969,18 +982,38 @@ function renderMedia(d) {
     }
     drawProgressBar();
 
-    // Per-app volume slider for the currently active media player
-    const sess = findMediaSession(med.app, sys.sessions);
+    // Like/Dislike + Tab volume via LibreWolf/Chrome UserScript (falls back to App audio session)
+    const yt = sys.yt || {};
+    curYtMode = !!yt.connected;
+    const likeBtn = $('#mLike'), dislikeBtn = $('#mDislike');
+    likeBtn.style.display = curYtMode ? 'flex' : 'none';
+    dislikeBtn.style.display = curYtMode ? 'flex' : 'none';
+    if (curYtMode) {
+      likeBtn.classList.toggle('liked', !!yt.liked);
+      dislikeBtn.classList.toggle('disliked', !!yt.disliked);
+    }
+
     const avBox = $('#mAppVol');
-    if (sess) {
-      curMediaPid = sess.pid;
-      avBox.style.display = 'flex';
-      $('#mAppMute').textContent = sess.muted ? '🔇' : '🔊';
-      $('#mAppPct').textContent = sess.muted ? 'MUTE' : sess.vol + '%';
-      if (!mediaVolDragging) $('#mAppRange').value = sess.vol;
-    } else {
+    if (curYtMode) {
       curMediaPid = null;
-      avBox.style.display = 'none';
+      avBox.style.display = 'flex';
+      $('#mVolSrc').textContent = yt.site === 'ytmusic' ? 'YT MUSIC' : 'YOUTUBE';
+      $('#mAppMute').textContent = yt.muted ? '🔇' : '🔊';
+      $('#mAppPct').textContent = yt.muted ? 'MUTE' : yt.vol + '%';
+      if (!mediaVolDragging) $('#mAppRange').value = yt.vol;
+    } else {
+      const sess = findMediaSession(med.app, sys.sessions);
+      if (sess) {
+        curMediaPid = sess.pid;
+        avBox.style.display = 'flex';
+        $('#mVolSrc').textContent = (sess.name || 'APP').slice(0, 10).toUpperCase();
+        $('#mAppMute').textContent = sess.muted ? '🔇' : '🔊';
+        $('#mAppPct').textContent = sess.muted ? 'MUTE' : sess.vol + '%';
+        if (!mediaVolDragging) $('#mAppRange').value = sess.vol;
+      } else {
+        curMediaPid = null;
+        avBox.style.display = 'none';
+      }
     }
 
     if (med.hasCover) {
@@ -1138,16 +1171,34 @@ const endMediaVol = () => { mediaVolDragging = false; pager.style.overflowX = 'a
 mAppRange.addEventListener('pointerup', endMediaVol);
 mAppRange.addEventListener('pointercancel', endMediaVol);
 mAppRange.addEventListener('input', () => {
-  if (curMediaPid === null) return;
   const val = Number(mAppRange.value);
   $('#mAppPct').textContent = val + '%';
   clearTimeout(mAppTimer);
-  mAppTimer = setTimeout(() => postAction({ id: 'appvol', pid: curMediaPid, value: val }), 50);
+  if (curYtMode) {
+    mAppTimer = setTimeout(() => postAction({ id: 'yt_vol', value: val }), 50);
+  } else if (curMediaPid !== null) {
+    mAppTimer = setTimeout(() => postAction({ id: 'appvol', pid: curMediaPid, value: val }), 50);
+  }
 });
 $('#mAppMute').onclick = () => {
-  if (curMediaPid === null) return;
   navigator.vibrate?.(15);
-  postAction({ id: 'appmute', pid: curMediaPid }).then(() => tick());
+  if (curYtMode) {
+    postAction({ id: 'yt_mute' }).then(() => setTimeout(tick, 200));
+  } else if (curMediaPid !== null) {
+    postAction({ id: 'appmute', pid: curMediaPid }).then(() => tick());
+  }
+};
+$('#mLike').onclick = () => {
+  navigator.vibrate?.(18);
+  $('#mLike').classList.toggle('liked');
+  $('#mDislike').classList.remove('disliked');
+  postAction({ id: 'yt_like' }).then(() => setTimeout(tick, 350));
+};
+$('#mDislike').onclick = () => {
+  navigator.vibrate?.(18);
+  $('#mDislike').classList.toggle('disliked');
+  $('#mLike').classList.remove('liked');
+  postAction({ id: 'yt_dislike' }).then(() => setTimeout(tick, 350));
 };
 
 /* ---------- Page 2: Hardware (balanced 2 columns) ---------- */

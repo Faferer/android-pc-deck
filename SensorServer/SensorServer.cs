@@ -13,6 +13,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using LibreHardwareMonitor.Hardware;
+using Microsoft.Win32;
 using Windows.Foundation;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -50,6 +51,7 @@ internal static class SensorServer
 
         FpsTracker.Start(dir);
         PhoneBattery.Start();
+        PhonePower.Init();
         ScreenRecorder.Init(dir);
         AppDomain.CurrentDomain.ProcessExit += delegate
         {
@@ -132,6 +134,7 @@ internal static class SensorServer
         }
         sys["sessions"] = Audio.GetSessions();
         sys["media"] = MediaBridge.Snapshot();
+        sys["yt"] = YtBridge.Snapshot();
         sys["fps"] = FpsTracker.Snapshot();
         sys["phone"] = PhoneBattery.Snapshot();
         sys["rec"] = ScreenRecorder.Status();
@@ -145,6 +148,7 @@ internal static class SensorServer
         sys["cores"] = Environment.ProcessorCount;
         sys["fps"] = FpsTracker.Snapshot();
         sys["media"] = MediaBridge.Snapshot();
+        sys["yt"] = YtBridge.Snapshot();
         sys["sessions"] = Audio.GetSessions();
         sys["phone"] = PhoneBattery.Snapshot();
         sys["screens"] = ScreenRecorder.ListScreens();
@@ -316,6 +320,7 @@ internal static class SensorServer
                 string request = reader.ReadLine();
                 if (string.IsNullOrEmpty(request)) return;
                 string[] parts = request.Split(' ');
+                string method = parts.Length > 0 ? parts[0] : "GET";
                 string path = parts.Length > 1 ? parts[1] : "/";
                 int qIdx = path.IndexOf('?');
                 if (qIdx >= 0) path = path.Substring(0, qIdx);
@@ -328,6 +333,11 @@ internal static class SensorServer
                     {
                         int.TryParse(line.Substring(15).Trim(), out contentLength);
                     }
+                }
+                if (method == "OPTIONS")
+                {
+                    WriteBytes(stream, "204 No Content", "text/plain", new byte[0]);
+                    return;
                 }
                 string body = "";
                 if (contentLength > 0)
@@ -362,7 +372,12 @@ internal static class SensorServer
                 string responseBody;
                 string contentType;
 
-                if (path == "/api/actions")
+                if (path == "/api/yt")
+                {
+                    responseBody = YtBridge.HandlePost(body);
+                    contentType = "application/json; charset=utf-8";
+                }
+                else if (path == "/api/actions")
                 {
                     Actions.ReloadIfChanged(AppDomain.CurrentDomain.BaseDirectory);
                     responseBody = Actions.Json;
@@ -425,6 +440,7 @@ internal static class SensorServer
     {
         string header = "HTTP/1.1 " + status + "\r\nContent-Type: " + contentType +
                         "\r\nContent-Length: " + bytes.Length +
+                        "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type" +
                         "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
         byte[] hb = Encoding.ASCII.GetBytes(header);
         stream.Write(hb, 0, hb.Length);
@@ -662,6 +678,206 @@ internal static class MediaBridge
         }
         catch { }
         return false;
+    }
+}
+
+internal static class PhonePower
+{
+    private const string AdbExe = @"E:\Android\platform-tools\adb.exe";
+
+    public static void Init()
+    {
+        var th = new Thread(delegate()
+        {
+            try
+            {
+                SystemEvents.PowerModeChanged += OnPowerModeChanged;
+                SystemEvents.SessionEnding += OnSessionEnding;
+                WakePhone(false);
+                Application.Run();
+            }
+            catch { }
+        });
+        th.IsBackground = true;
+        th.SetApartmentState(ApartmentState.STA);
+        th.Name = "power";
+        th.Start();
+    }
+
+    private static void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Suspend)
+        {
+            SleepPhone(true);
+        }
+        else if (e.Mode == PowerModes.Resume)
+        {
+            WakePhone(true);
+        }
+    }
+
+    private static void OnSessionEnding(object sender, SessionEndingEventArgs e)
+    {
+        SleepPhone(true);
+    }
+
+    public static void SleepPhone(bool sync)
+    {
+        RunAdb("shell input keyevent 223", sync ? 1500 : 0);
+    }
+
+    public static void WakePhone(bool openKiosk)
+    {
+        if (openKiosk)
+        {
+            RunAdb("shell \"input keyevent 224 && am start -n uk.nktnet.webviewkiosk/.MainActivity\"", 0);
+        }
+        else
+        {
+            RunAdb("shell input keyevent 224", 0);
+        }
+    }
+
+    public static string LaunchApp(string pkg)
+    {
+        if (string.IsNullOrEmpty(pkg) || !Regex.IsMatch(pkg, @"^[a-zA-Z0-9_.]+$"))
+        {
+            return "invalid package";
+        }
+        string outText = RunAdbCapture("shell \"am task lock stop >/dev/null 2>&1; monkey -p " + pkg + " -c android.intent.category.LAUNCHER 1\"", 4000);
+        if (outText != null && outText.IndexOf("No activities found", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return "Приложение " + pkg + " не установлено на телефоне";
+        }
+        return "";
+    }
+
+    private static void RunAdb(string args, int waitMs)
+    {
+        try
+        {
+            if (!File.Exists(AdbExe)) return;
+            var psi = new ProcessStartInfo(AdbExe, args);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            var p = Process.Start(psi);
+            if (p != null && waitMs > 0)
+            {
+                p.WaitForExit(waitMs);
+            }
+        }
+        catch { }
+    }
+
+    private static string RunAdbCapture(string args, int waitMs)
+    {
+        try
+        {
+            if (!File.Exists(AdbExe)) return "adb not found";
+            var psi = new ProcessStartInfo(AdbExe, args);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            psi.RedirectStandardOutput = true;
+            psi.RedirectStandardError = true;
+            using (var p = Process.Start(psi))
+            {
+                string o = p.StandardOutput.ReadToEnd() + "\n" + p.StandardError.ReadToEnd();
+                p.WaitForExit(waitMs);
+                return o;
+            }
+        }
+        catch (Exception ex) { return ex.Message; }
+    }
+}
+
+internal static class YtBridge
+{
+    private static readonly object Sync = new object();
+    private static readonly JavaScriptSerializer Ser = new JavaScriptSerializer();
+    private static readonly List<Dictionary<string, object>> CmdQueue = new List<Dictionary<string, object>>();
+    private static DateTime _lastSeenUtc = DateTime.MinValue;
+    private static string _site = "";
+    private static int _vol = 100;
+    private static bool _muted = false;
+    private static bool _liked = false;
+    private static bool _disliked = false;
+
+    public static string HandlePost(string body)
+    {
+        try
+        {
+            var d = Ser.Deserialize<Dictionary<string, object>>(body);
+            if (d != null)
+            {
+                lock (Sync)
+                {
+                    _lastSeenUtc = DateTime.UtcNow;
+                    if (d.ContainsKey("site")) _site = Convert.ToString(d["site"]) ?? "";
+                    if (d.ContainsKey("vol"))
+                    {
+                        int v;
+                        if (int.TryParse(Convert.ToString(d["vol"]), out v)) _vol = Math.Max(0, Math.Min(100, v));
+                    }
+                    if (d.ContainsKey("muted")) _muted = Convert.ToBoolean(d["muted"]);
+                    if (d.ContainsKey("liked")) _liked = Convert.ToBoolean(d["liked"]);
+                    if (d.ContainsKey("disliked")) _disliked = Convert.ToBoolean(d["disliked"]);
+                }
+            }
+        }
+        catch { }
+
+        List<Dictionary<string, object>> outCmds;
+        lock (Sync)
+        {
+            outCmds = new List<Dictionary<string, object>>(CmdQueue);
+            CmdQueue.Clear();
+        }
+        return Ser.Serialize(new Dictionary<string, object> { { "ok", true }, { "cmds", outCmds } });
+    }
+
+    public static void Queue(string cmd, int value)
+    {
+        lock (Sync)
+        {
+            if (cmd == "vol")
+            {
+                _vol = Math.Max(0, Math.Min(100, value));
+                _muted = false;
+                CmdQueue.RemoveAll(c => Convert.ToString(c["cmd"]) == "vol");
+            }
+            else if (cmd == "mute")
+            {
+                _muted = !_muted;
+            }
+            else if (cmd == "like")
+            {
+                _liked = !_liked;
+                if (_liked) _disliked = false;
+            }
+            else if (cmd == "dislike")
+            {
+                _disliked = !_disliked;
+                if (_disliked) _liked = false;
+            }
+            CmdQueue.Add(new Dictionary<string, object> { { "cmd", cmd }, { "value", value } });
+        }
+    }
+
+    public static Dictionary<string, object> Snapshot()
+    {
+        lock (Sync)
+        {
+            bool conn = (DateTime.UtcNow - _lastSeenUtc).TotalSeconds < 4.0;
+            return new Dictionary<string, object>
+            {
+                { "connected", conn },
+                { "site", conn ? _site : "" },
+                { "vol", _vol },
+                { "muted", _muted },
+                { "liked", _liked },
+                { "disliked", _disliked }
+            };
+        }
     }
 }
 
@@ -1266,6 +1482,11 @@ internal static class Actions
         if (id == "media_prev") { return MediaBridge.Control("prev", 0) ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"no media\"}"; }
         if (id == "media_seek") { return MediaBridge.Control("seek", fval) ? "{\"ok\":true}" : "{\"ok\":false,\"error\":\"seek failed\"}"; }
 
+        if (id == "yt_like") { YtBridge.Queue("like", 0); return "{\"ok\":true}"; }
+        if (id == "yt_dislike") { YtBridge.Queue("dislike", 0); return "{\"ok\":true}"; }
+        if (id == "yt_mute") { YtBridge.Queue("mute", 0); return "{\"ok\":true}"; }
+        if (id == "yt_vol" && val >= 0 && val <= 100) { YtBridge.Queue("vol", val); return "{\"ok\":true}"; }
+
         if (id == "rec_start")
         {
             string err = ScreenRecorder.Start(string.IsNullOrEmpty(target) ? "primary" : target);
@@ -1304,6 +1525,10 @@ internal static class Actions
                     break;
                 case "run":
                     Native.StartSomething(action.Arg);
+                    break;
+                case "adb_app":
+                    string aerr = PhonePower.LaunchApp(action.Arg);
+                    if (!string.IsNullOrEmpty(aerr)) return "{\"ok\":false,\"error\":" + Ser.Serialize(aerr) + "}";
                     break;
                 case "cmd":
                     Native.RunHidden(action.Arg);
