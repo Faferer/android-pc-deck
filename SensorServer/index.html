@@ -254,25 +254,39 @@ header{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-album{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
 
-.prog-wrap{margin:6px 0 4px}
+.prog-wrap{margin:4px 0 2px}
+.prog-hit{padding:7px 0;cursor:pointer;touch-action:none}
 .prog-track{
-  width:100%;height:7px;border-radius:4px;background:#1a2634;overflow:hidden;cursor:pointer;position:relative;
+  width:100%;height:6px;border-radius:4px;background:#1a2634;overflow:visible;position:relative;
 }
-.prog-fill{height:100%;background:var(--blue);border-radius:4px;transition:width .4s linear}
-.prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+.prog-fill{height:100%;background:var(--blue);border-radius:4px;position:relative;transition:width .2s linear}
+.prog-fill::after{
+  content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);
+  width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px rgba(79,168,255,.6);
+}
+.prog-times{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
 
-.m-ctrls{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:6px}
+.m-ctrls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:4px}
 .cbtn{
   appearance:none;border:0;background:transparent;color:#d6e3f0;
-  width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;
+  width:44px;height:44px;border-radius:50%;cursor:pointer;
   display:flex;align-items:center;justify-content:center;transition:transform .08s,background .15s;
 }
 .cbtn:active{transform:scale(.92);background:#1b2838}
 .cbtn.play{
-  width:56px;height:56px;background:var(--blue);color:#06101b;font-size:22px;
+  width:52px;height:52px;background:var(--blue);color:#06101b;
   box-shadow:0 4px 18px rgba(79,168,255,.35);
 }
 .cbtn.play:active{filter:brightness(1.1)}
+.m-app-vol{
+  display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 10px;
+  background:#0a1119;border:1px solid #162231;border-radius:10px;
+}
+.m-app-vol button{
+  appearance:none;border:0;background:transparent;color:var(--txt);font-size:15px;cursor:pointer;padding:0 2px;
+}
+.m-app-vol input[type="range"]{flex:1;margin:0;cursor:pointer}
+.m-app-vol span{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim);min-width:34px;text-align:right}
 
 /* App Mixer inside Media Page */
 .mixer-wrap{
@@ -451,13 +465,24 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
         <div class="m-artist" id="mArtist">Включи музыку или видео на ПК</div>
         <div class="m-album" id="mAlbum"></div>
         <div class="prog-wrap">
-          <div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+          <div class="prog-hit" id="progHit"><div class="prog-track" id="progTrack"><div class="prog-fill" id="progFill" style="width:0%"></div></div></div>
           <div class="prog-times"><span id="posTime">0:00</span><span id="endTime">0:00</span></div>
         </div>
         <div class="m-ctrls">
-          <button class="cbtn" id="mPrev" title="Предыдущий">⏮</button>
-          <button class="cbtn play" id="mPlay" title="Плей / Пауза">▶</button>
-          <button class="cbtn" id="mNext" title="Следующий">⏭</button>
+          <button class="cbtn" id="mPrev" title="Предыдущий" aria-label="Предыдущий">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button class="cbtn play" id="mPlay" title="Плей / Пауза" aria-label="Плей / Пауза">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="cbtn" id="mNext" title="Следующий" aria-label="Следующий">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+        <div class="m-app-vol" id="mAppVol" style="display:none">
+          <button id="mAppMute" title="Звук этого плеера">🔊</button>
+          <input id="mAppRange" type="range" min="0" max="100" value="100" aria-label="Громкость плеера">
+          <span id="mAppPct">100%</span>
         </div>
       </div>
     </div>
@@ -860,9 +885,16 @@ function renderOverview(d) {
 }
 
 /* ---------- Page 1: Media & App Mixer ---------- */
+const SVG_PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const SVG_PAUSE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+
 let mixerOpen = false;
 let lastCoverVer = -1;
 let appDraggingPid = null;
+let mediaVolDragging = false;
+let curMediaPid = null;
+let seekLockUntil = 0;
+let mediaState = { status: 'Stopped', posSec: 0, endSec: 0, seekable: false, syncedAt: Date.now() };
 let browserBat = null;
 if (navigator.getBattery) {
   navigator.getBattery().then(b => {
@@ -882,6 +914,29 @@ function updatePhoneBat(phone) {
   $('#mhBat').innerHTML = `${esc(txt)} <span class="bdot"></span>`;
 }
 
+function drawProgressBar() {
+  if (mixerOpen) return;
+  const end = mediaState.endSec || 0;
+  let pos = mediaState.posSec || 0;
+  if (mediaState.status === 'Playing' && end > 0 && Date.now() > seekLockUntil) {
+    pos += (Date.now() - mediaState.syncedAt) / 1000;
+  }
+  pos = Math.max(0, end > 0 ? Math.min(end, pos) : pos);
+  const pct = end > 0 ? Math.max(0, Math.min(100, (pos / end) * 100)) : 0;
+  $('#progFill').style.width = pct.toFixed(1) + '%';
+  $('#posTime').textContent = fmtMMSS(pos);
+  $('#endTime').textContent = fmtMMSS(end);
+}
+setInterval(() => { if (curPage === 1 && !mixerOpen && mediaState.status === 'Playing') drawProgressBar(); }, 250);
+
+function findMediaSession(appName, sessions) {
+  if (!appName || !sessions || !sessions.length) return null;
+  const target = appName.toLowerCase();
+  return sessions.find(s => s.name && s.name.toLowerCase() === target) ||
+         sessions.find(s => s.name && (target.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(target))) ||
+         null;
+}
+
 function renderMedia(d) {
   const now = new Date();
   $('#mhTime').textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
@@ -898,19 +953,46 @@ function renderMedia(d) {
     $('#mTitle').textContent = med.active && med.title ? med.title : 'Ничего не воспроизводится';
     $('#mArtist').textContent = med.active && med.artist ? med.artist : 'Включи музыку или видео на ПК';
     $('#mAlbum').textContent = med.album || '';
-    $('#mPlay').textContent = med.status === 'Playing' ? '⏸' : '▶';
+    $('#mPlay').innerHTML = med.status === 'Playing' ? SVG_PAUSE : SVG_PLAY;
 
-    const end = med.endSec || 0, pos = Math.min(end || 0, med.posSec || 0);
-    const pct = end > 0 ? Math.max(0, Math.min(100, (pos / end) * 100)) : 0;
-    $('#progFill').style.width = pct.toFixed(1) + '%';
-    $('#posTime').textContent = fmtMMSS(pos);
-    $('#endTime').textContent = fmtMMSS(end);
-    window.__curMediaEnd = end;
+    if (Date.now() >= seekLockUntil) {
+      mediaState = {
+        status: med.status || 'Stopped',
+        posSec: med.posSec || 0,
+        endSec: med.endSec || 0,
+        seekable: !!med.seekable,
+        syncedAt: Date.now()
+      };
+    } else {
+      mediaState.status = med.status || mediaState.status;
+      mediaState.endSec = med.endSec || mediaState.endSec;
+    }
+    drawProgressBar();
+
+    // Per-app volume slider for the currently active media player
+    const sess = findMediaSession(med.app, sys.sessions);
+    const avBox = $('#mAppVol');
+    if (sess) {
+      curMediaPid = sess.pid;
+      avBox.style.display = 'flex';
+      $('#mAppMute').textContent = sess.muted ? '🔇' : '🔊';
+      $('#mAppPct').textContent = sess.muted ? 'MUTE' : sess.vol + '%';
+      if (!mediaVolDragging) $('#mAppRange').value = sess.vol;
+    } else {
+      curMediaPid = null;
+      avBox.style.display = 'none';
+    }
 
     if (med.hasCover) {
       if (med.coverVer !== lastCoverVer) {
-        lastCoverVer = med.coverVer;
-        $('#coverBox').innerHTML = `<img src="/api/cover?v=${med.coverVer}" alt="Cover">`;
+        const ver = med.coverVer;
+        lastCoverVer = ver;
+        const img = new Image();
+        img.alt = 'Cover';
+        img.onload = () => {
+          if (lastCoverVer === ver) $('#coverBox').replaceChildren(img);
+        };
+        img.src = '/api/cover?v=' + ver;
       }
     } else if (lastCoverVer !== 0) {
       lastCoverVer = 0;
@@ -994,16 +1076,79 @@ $('#mixToggle').onclick = () => {
   $('#mixerView').style.display = mixerOpen ? 'flex' : 'none';
   if (window.__lastData) renderMedia(window.__lastData);
 };
-$('#mPlay').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_toggle' }).then(() => setTimeout(tick, 180)); };
-$('#mPrev').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_prev' }).then(() => setTimeout(tick, 220)); };
-$('#mNext').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_next' }).then(() => setTimeout(tick, 220)); };
-$('#progTrack').addEventListener('click', e => {
-  const end = window.__curMediaEnd || 0;
+$('#mPlay').onclick = () => {
+  navigator.vibrate?.(15);
+  mediaState.status = mediaState.status === 'Playing' ? 'Paused' : 'Playing';
+  mediaState.syncedAt = Date.now();
+  $('#mPlay').innerHTML = mediaState.status === 'Playing' ? SVG_PAUSE : SVG_PLAY;
+  postAction({ id: 'media_toggle' }).then(() => setTimeout(tick, 220));
+};
+$('#mPrev').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_prev' }).then(() => setTimeout(tick, 350)); };
+$('#mNext').onclick = () => { navigator.vibrate?.(15); postAction({ id: 'media_next' }).then(() => setTimeout(tick, 350)); };
+
+const progHit = $('#progHit');
+let seekingBar = false;
+function seekFromEvent(e) {
+  const end = mediaState.endSec || 0;
   if (end <= 0) return;
   const r = $('#progTrack').getBoundingClientRect();
-  const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-  postAction({ id: 'media_seek', value: Math.round(ratio * end) }).then(() => setTimeout(tick, 200));
+  const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+  const sec = Math.round(ratio * end);
+  mediaState.posSec = sec;
+  mediaState.syncedAt = Date.now();
+  seekLockUntil = Date.now() + 2000;
+  drawProgressBar();
+  return sec;
+}
+progHit.addEventListener('pointerdown', e => {
+  if ((mediaState.endSec || 0) <= 0) return;
+  seekingBar = true;
+  e.stopPropagation();
+  pager.style.overflowX = 'hidden';
+  seekFromEvent(e);
 });
+progHit.addEventListener('pointermove', e => {
+  if (!seekingBar) return;
+  e.stopPropagation();
+  seekFromEvent(e);
+});
+const finishSeek = e => {
+  if (!seekingBar) return;
+  seekingBar = false;
+  pager.style.overflowX = 'auto';
+  const sec = seekFromEvent(e);
+  if (sec !== undefined) {
+    postAction({ id: 'media_seek', value: sec }).then(res => {
+      if (!res.ok) showToast('Плеер не поддерживает перемотку', true);
+      setTimeout(tick, 350);
+    });
+  }
+};
+progHit.addEventListener('pointerup', finishSeek);
+progHit.addEventListener('pointercancel', () => { seekingBar = false; pager.style.overflowX = 'auto'; });
+
+const mAppRange = $('#mAppRange');
+let mAppTimer = null;
+mAppRange.addEventListener('pointerdown', e => {
+  mediaVolDragging = true;
+  e.stopPropagation();
+  pager.style.overflowX = 'hidden';
+});
+const endMediaVol = () => { mediaVolDragging = false; pager.style.overflowX = 'auto'; };
+mAppRange.addEventListener('pointerup', endMediaVol);
+mAppRange.addEventListener('pointercancel', endMediaVol);
+mAppRange.addEventListener('input', () => {
+  if (curMediaPid === null) return;
+  const val = Number(mAppRange.value);
+  $('#mAppPct').textContent = val + '%';
+  clearTimeout(mAppTimer);
+  mAppTimer = setTimeout(() => postAction({ id: 'appvol', pid: curMediaPid, value: val }), 50);
+});
+$('#mAppMute').onclick = () => {
+  if (curMediaPid === null) return;
+  navigator.vibrate?.(15);
+  postAction({ id: 'appmute', pid: curMediaPid }).then(() => tick());
+};
 
 /* ---------- Page 2: Hardware (balanced 2 columns) ---------- */
 function renderHardware(d) {

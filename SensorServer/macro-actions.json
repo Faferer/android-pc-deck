@@ -13,7 +13,7 @@
   { "id": "clip", "label": "Буфер обмена", "icon": "📋", "kind": "key", "arg": "Win+V", "color": "#1c273b", "group": "Система" },
   { "id": "desktop", "label": "Свернуть всё", "icon": "🖥", "kind": "key", "arg": "Win+D", "color": "#1c273b", "group": "Система" },
 
-  { "id": "qalc", "label": "Qalculate!", "icon": "🧮", "kind": "run", "arg": "E:\\Android\\tools\\Qalculate\\qalculate\\qalculate-qt.exe", "color": "#193326", "group": "Программы" },
+  { "id": "geogebra", "label": "GeoGebra", "icon": "📐", "kind": "run", "arg": "E:\\Android\\tools\\GeoGebra\\GeoGebra 5.4.938.0\\GeoGebra.exe", "color": "#193326", "group": "Программы" },
   { "id": "taskmgr", "label": "Диспетчер", "icon": "📊", "kind": "run", "arg": "taskmgr.exe", "color": "#23253a", "group": "Программы" },
   { "id": "explorer", "label": "Проводник", "icon": "📁", "kind": "run", "arg": "explorer.exe", "color": "#2d261c", "group": "Программы" },
   { "id": "terminal", "label": "Терминал", "icon": "⌨", "kind": "run", "arg": "wt.exe", "color": "#2d261c", "group": "Программы" },
@@ -30,6 +30,7 @@
   { "id": "ozon", "label": "Ozon", "icon": "🔵", "kind": "run", "arg": "https://www.ozon.ru", "color": "#152642", "group": "Ссылки" },
   { "id": "ali", "label": "AliExpress", "icon": "🟠", "kind": "run", "arg": "https://aliexpress.ru", "color": "#382218", "group": "Ссылки" },
   { "id": "avito", "label": "Avito", "icon": "🟢", "kind": "run", "arg": "https://www.avito.ru", "color": "#183028", "group": "Ссылки" },
+  { "id": "qalc", "label": "Qalculate!", "icon": "🧮", "kind": "run", "arg": "E:\\Android\\tools\\Qalculate\\qalculate\\qalculate-qt.exe", "color": "#193326", "group": "Редкое" },
   { "id": "mixer", "label": "Микшер Windows", "icon": "🎚️", "kind": "run", "arg": "ms-settings:apps-volume", "color": "#162b38", "group": "Редкое" },
   { "id": "rec_main", "label": "Запись: Главный", "icon": "🎥", "kind": "rec_start", "arg": "primary", "color": "#2f1b24", "group": "Редкое" },
   { "id": "sleep", "label": "Сон ПК", "icon": "💤", "kind": "sleep", "arg": "", "color": "#271b30", "group": "Питание" }

@@ -1,6 +1,7 @@
 # Third-party binaries, runtime artifacts, logs
 LibreHardwareMonitor/
 Qalculate/
+GeoGebra/
 ffmpeg/
 Recordings/
 apk/*.apk

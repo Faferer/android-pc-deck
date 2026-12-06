@@ -43,7 +43,8 @@
 | **LibreHardwareMonitorLib** | [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | MPL-2.0 | Чтение аппаратных сенсоров CPU, GPU, RAM, SuperIO, NVMe/SATA и сети на Windows (включая `PawnIOLib` для Ryzen). |
 | **Intel PresentMon** | [GameTechDev/PresentMon](https://github.com/GameTechDev/PresentMon) | MIT | Захват ETW-событий кадров на Windows и расчёт реального **FPS**, **1% Low**, **0.1% Low** и **Frametime** без оверлеев. |
 | **Webview Kiosk** | [nktnet1/webview-kiosk](https://github.com/nktnet1/webview-kiosk) | AGPL-3.0 | Полноэкранный Android-клиент поверх Chromium WebView с Immersive Mode, блокировкой ориентации и `Keep Screen On`. |
-| **Qalculate!** | [Qalculate/qalculate-qt](https://github.com/Qalculate/qalculate-qt) | GPL-2.0+ | Умный калькулятор с естественным вводом формул, конвертером валют и единиц измерения (заменяет стоковый Windows Calculator в макропаде). |
+| **GeoGebra Classic 5** | [geogebra/geogebra](https://github.com/geogebra/geogebra) | GPL / Freeware | Бесплатный (без подписок) математический пакет с визуальным вводом формул/дробей, графиками 2D/3D и символьной алгеброй (CAS). |
+| **Qalculate!** | [Qalculate/qalculate-qt](https://github.com/Qalculate/qalculate-qt) | GPL-2.0+ | Умный калькулятор с естественным вводом формул, конвертером валют и единиц измерения (доступен в группе `Редкое`). |
 | **FFmpeg** | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | GPL-3.0 | Захват и аппаратное кодирование записи экрана (`gdigrab` + `h264_nvenc`) по кнопкам с макропада. |
 
 ### Идеи UX и архитектуры из GitHub-проектов

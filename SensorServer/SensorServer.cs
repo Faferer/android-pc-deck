@@ -437,9 +437,11 @@ internal static class MediaBridge
     private static readonly object Sync = new object();
     private static GlobalSystemMediaTransportControlsSessionManager _mgr;
     private static string _lastCoverKey = "";
+    private static int _coverRetries = 0;
     private static byte[] _coverBytes = null;
     private static string _coverType = "image/png";
     private static int _coverVer = 0;
+    private static string _coverSig = "";
 
     private static R Wait<R>(IAsyncOperation<R> op, int ms)
     {
@@ -492,6 +494,17 @@ internal static class MediaBridge
         return s.ToUpperInvariant();
     }
 
+    private static string ByteSig(byte[] b)
+    {
+        if (b == null || b.Length == 0) return "";
+        int n = b.Length;
+        int a = b[0], mid = b[n / 2], z = b[n - 1];
+        int sum = 0;
+        int step = Math.Max(1, n / 64);
+        for (int i = 0; i < n; i += step) sum = (sum * 31) ^ b[i];
+        return n + ":" + a + ":" + mid + ":" + z + ":" + sum;
+    }
+
     public static Dictionary<string, object> Snapshot()
     {
         var res = new Dictionary<string, object>
@@ -504,6 +517,7 @@ internal static class MediaBridge
             { "status", "Stopped" },
             { "posSec", 0 },
             { "endSec", 0 },
+            { "seekable", false },
             { "hasCover", false },
             { "coverVer", _coverVer }
         };
@@ -512,7 +526,7 @@ internal static class MediaBridge
             var s = GetSession();
             if (s == null)
             {
-                lock (Sync) { _coverBytes = null; _lastCoverKey = ""; }
+                lock (Sync) { _coverBytes = null; _lastCoverKey = ""; _coverSig = ""; }
                 return res;
             }
             var props = Wait(s.TryGetMediaPropertiesAsync(), 800);
@@ -526,40 +540,72 @@ internal static class MediaBridge
             var tl = s.GetTimelineProperties();
 
             string status = pb != null ? pb.PlaybackStatus.ToString() : "Stopped";
-            double posSec = tl != null ? Math.Max(0, tl.Position.TotalSeconds) : 0;
-            double endSec = tl != null ? Math.Max(0, tl.EndTime.TotalSeconds) : 0;
+            bool seekable = pb != null && pb.Controls != null && pb.Controls.IsPlaybackPositionEnabled;
+
+            double startSec = tl != null ? tl.StartTime.TotalSeconds : 0;
+            double endSec = tl != null ? Math.Max(0, (tl.EndTime - tl.StartTime).TotalSeconds) : 0;
+            double posSec = tl != null ? Math.Max(0, (tl.Position - tl.StartTime).TotalSeconds) : 0;
+            if (status == "Playing" && tl != null && tl.LastUpdatedTime > DateTimeOffset.MinValue)
+            {
+                double elapsed = (DateTimeOffset.UtcNow - tl.LastUpdatedTime).TotalSeconds;
+                if (elapsed > 0 && elapsed < 43200) posSec += elapsed;
+            }
+            if (endSec > 0 && posSec > endSec) posSec = endSec;
 
             string key = app + "|" + title + "|" + artist;
             if (key != _lastCoverKey)
             {
                 _lastCoverKey = key;
-                byte[] bytes = null;
-                string ctype = "image/png";
+                _coverRetries = 5;
+            }
+
+            // Re-check cover when track changed, during the 5s window after track change (async thumbnail updates!), or if missing
+            if (_coverRetries > 0 || _coverBytes == null)
+            {
+                if (_coverRetries > 0) _coverRetries--;
                 try
                 {
                     if (props.Thumbnail != null)
                     {
-                        using (var st = Wait(props.Thumbnail.OpenReadAsync(), 1000))
+                        using (var st = Wait(props.Thumbnail.OpenReadAsync(), 900))
                         {
                             if (st != null && st.Size > 0 && st.Size < 6 * 1024 * 1024)
                             {
                                 uint sz = (uint)st.Size;
                                 var buf = new Windows.Storage.Streams.Buffer(sz);
-                                WaitProg(st.ReadAsync(buf, sz, InputStreamOptions.None), 1000);
-                                bytes = new byte[sz];
+                                WaitProg(st.ReadAsync(buf, sz, InputStreamOptions.None), 900);
+                                byte[] bytes = new byte[sz];
                                 using (var dr = DataReader.FromBuffer(buf)) { dr.ReadBytes(bytes); }
-                                if (!string.IsNullOrEmpty(st.ContentType)) ctype = st.ContentType;
+                                string sig = ByteSig(bytes);
+                                string ctype = !string.IsNullOrEmpty(st.ContentType) ? st.ContentType : "image/png";
+                                lock (Sync)
+                                {
+                                    if (sig != _coverSig)
+                                    {
+                                        _coverBytes = bytes;
+                                        _coverType = ctype;
+                                        _coverSig = sig;
+                                        _coverVer++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else if (_coverRetries == 4)
+                    {
+                        // Track just changed and new thumbnail is null: clear stale cover
+                        lock (Sync)
+                        {
+                            if (_coverBytes != null)
+                            {
+                                _coverBytes = null;
+                                _coverSig = "";
+                                _coverVer++;
                             }
                         }
                     }
                 }
-                catch { bytes = null; }
-                lock (Sync)
-                {
-                    _coverBytes = bytes;
-                    _coverType = ctype;
-                    _coverVer++;
-                }
+                catch { }
             }
 
             bool hasCover;
@@ -578,6 +624,7 @@ internal static class MediaBridge
             res["status"] = status;
             res["posSec"] = Math.Round(posSec, 1);
             res["endSec"] = Math.Round(endSec, 1);
+            res["seekable"] = seekable;
             res["hasCover"] = hasCover;
             res["coverVer"] = ver;
         }
@@ -607,8 +654,10 @@ internal static class MediaBridge
                 case "next": return Wait(s.TrySkipNextAsync(), 1000);
                 case "prev": return Wait(s.TrySkipPreviousAsync(), 1000);
                 case "seek":
-                    long ticks = (long)(Math.Max(0, seekSec) * TimeSpan.TicksPerSecond);
-                    return Wait(s.TryChangePlaybackPositionAsync(ticks), 1000);
+                    var tl = s.GetTimelineProperties();
+                    long baseTicks = tl != null ? tl.StartTime.Ticks : 0;
+                    long targetTicks = baseTicks + (long)(Math.Max(0, seekSec) * TimeSpan.TicksPerSecond);
+                    return Wait(s.TryChangePlaybackPositionAsync(targetTicks), 1000);
             }
         }
         catch { }
