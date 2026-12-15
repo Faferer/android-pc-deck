@@ -1,139 +1,75 @@
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/Русский-16a34a?style=flat-square" alt="Русский"></a>
-  <a href="README.en.md"><img src="https://img.shields.io/badge/English-1b1b29?style=flat-square" alt="English"></a>
-</p>
-
-<p align="center">
   <img src="assets/readme-banner.png" alt="Android PC Deck: мониторинг ПК и макропад по USB" width="100%">
 </p>
 
-<p align="center"><strong>Превращает старый Android-смартфон в полноэкранную SensorPanel и StreamDeck-макропад по USB через ADB.</strong></p>
-<p align="center">Мониторинг железа 1 Гц, FPS через PresentMon, управление медиа, поприложенческий микшер Windows и программируемые кнопки без облака.</p>
-
 <p align="center">
-  <a href="https://github.com/Faferer/android-pc-deck/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/android-pc-deck/ci.yml?branch=main&style=for-the-badge&logo=github&label=CI&labelColor=14141f&color=16a34a" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1b1b29?style=for-the-badge&labelColor=14141f" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-1b1b29?style=for-the-badge&logo=windows&logoColor=white&labelColor=14141f" alt="Windows 10 / 11">
-  <img src="https://img.shields.io/badge/Android-ADB%20%2B%20Kiosk-1b1b29?style=for-the-badge&logo=android&logoColor=white&labelColor=14141f" alt="Android">
-  <img src="https://img.shields.io/badge/C%23-.NET%20Framework-1b1b29?style=for-the-badge&logo=dotnet&logoColor=white&labelColor=14141f" alt="C# .NET">
-  <img src="https://img.shields.io/badge/PWA-offline-16a34a?style=for-the-badge&labelColor=14141f" alt="Offline PWA">
-  <a href="https://github.com/Faferer/android-pc-deck/issues/new/choose"><img src="https://img.shields.io/badge/Issues-open-1b1b29?style=for-the-badge&logo=github&logoColor=white&labelColor=14141f" alt="Issue"></a>
-  <a href="https://boosty.to/faferer"><img src="https://img.shields.io/badge/Boosty-поддержать-1b1b29?style=for-the-badge&logo=boosty&logoColor=white&labelColor=14141f" alt="Boosty"></a>
+  <strong>Русский</strong> · <a href="README.en.md">English</a> · <a href="https://github.com/Faferer/android-pc-deck/issues">Issues</a> · <a href="https://boosty.to/faferer">Boosty</a>
 </p>
 
-> Проверено на OnePlus Nord CE 5G (`LineageOS 24`, Android 17, `2400×1080`) и Windows 11 (`Ryzen 7 9800X3D`, `RTX 4080`, `ASRock X870`).
+<p align="center">
+  <a href="https://github.com/Faferer/android-pc-deck/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Faferer/android-pc-deck/ci.yml?branch=main&style=flat-square&label=ci&labelColor=080d0b&color=16a34a" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d1612?style=flat-square&labelColor=080d0b" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%20%2B%20Android%20ADB-0d1612?style=flat-square&labelColor=080d0b" alt="Platform">
+</p>
+
+Превращает старый Android-смартфон на USB-кабеле в полноэкранную SensorPanel и StreamDeck-макропад. Данные идут через `adb reverse` без нагрузки на Wi-Fi и без стороннего облака.
+
+> Проверено на OnePlus Nord CE 5G (`LineageOS 24`, `2400×1080`) и Windows 11 (`Ryzen 7 9800X3D`, `RTX 4080`, `ASRock X870`).
 
 <p align="center">
   <img src="assets/screenshot-overview.png" alt="Обзор Android PC Deck" width="100%">
 </p>
 
-## Содержание
-
-- [Возможности](#возможности)
-- [Требования](#требования)
-- [Структура репозитория](#структура-репозитория)
-- [Быстрый старт](#быстрый-старт)
-- [Настройка кнопок макропада](#настройка-кнопок-макропада)
-- [Благодарности и внешние компоненты](#благодарности-и-внешние-компоненты)
-- [Лицензия и поддержка](#лицензия-и-поддержка)
-
 ## Возможности
 
-Телефон стоит на кабеле у монитора, заряжается и получает данные по одному USB-проводу без нагрузки на Wi-Fi. Сервер опрашивает датчики раз в секунду: загрузку CPU по потокам, температуры `Tctl/Tdie` и `CCD1`, датчики GPU (`Core`, `Hot Spot`, `Memory Junction`, `VRAM`, кулеры), RAM с DIMM-датчиками, диски S.M.A.R.T., сеть, обороты вентиляторов платы и список активных процессов.
+C#-сервер опрашивает датчики каждую секунду: загрузку CPU по потокам, температуры `Tctl/Tdie` и `CCD1`, датчики GPU (`Core`, `Hot Spot`, `Memory Junction`, `VRAM`, кулеры), RAM с DIMM-датчиками, диски S.M.A.R.T., сеть, обороты вентиляторов платы и топ процессов. Поддержка Intel PresentMon (ETW) выводит реальный FPS, `1% Low`, `0.1% Low`, время кадра и графический API (`DX12`, `Vulkan`, `DXGI`) без оверлея на экране игры. Во вкладке «Железо» отфильтрованы залипающие PWM-регистры (`50%` на `Nuvoton NCT6686D`), пустые пины (`-40°C`, `PCIe x1`, `M2 #1`) и шумные счётчики `D3D`.
 
-Отдельно подключается Intel PresentMon (ETW), поэтому панель показывает текущий FPS, `1% Low`, `0.1% Low`, время кадра и активный графический API (`DX12`, `Vulkan`, `DXGI`) без оверлеев вроде RTSS. Во вкладке «Железо» отфильтрованы залипающие PWM-регистры (`50%` на `Nuvoton NCT6686D`), пустые пины (`-40°C`, `PCIe x1`, `M2 #1`), битые делители (`+12V = 40.32V`) и шумные счётчики `D3D`.
+Вкладки переключаются горизонтальным свайпом по кругу (`Обзор`, `Железо`, `Диски и Сеть`, `Процессы`, `Макропад`). Для «Обзора» есть три режима (`Стандарт`, `Игровой (FPS)`, `Кольца`), которые сохраняются в `localStorage`.
 
-Экран листается горизонтальным свайпом по кругу (`Обзор`, `Железо`, `Диски и Сеть`, `Процессы`, `Макропад`). Для главной вкладки «Обзор» есть три режима, которые сохраняются в `localStorage`:
+Вкладка «Медиа» работает через SMTC и CoreAudio: обложка, перемотка, управление плеером, реальный заряд и температура батареи телефона, плюс поприложенческий микшер громкости Windows. Пользовательский скрипт [pc-deck-yt.user.js](SensorServer/pc-deck-yt.user.js) для Violentmonkey или Tampermonkey добавляет отдельный ползунок громкости только для вкладки YouTube / YT Music и кнопки лайка/дизлайка.
 
-1. **Стандарт**: графики CPU и GPU, 16 потоков, VRAM, RAM, сеть и сводка системы.
-2. **Игровой (FPS)**: крупный блок FPS (`1%` / `0.1% Low` / `Frametime`), график кадров, температуры и горячий SSD.
-3. **Кольца**: четыре круговых индикатора (`CPU`, `GPU`, `RAM`, `VRAM`), основные температуры, FPS и реальные обороты кулеров.
+Макропад вмещает 18 кнопок на первом экране и прокручивается к ссылкам, запуску Android-приложений по ADB (`kind: "adb_app"`), записи экрана через FFmpeg NVENC, mute микрофона и выключению монитора. Правки в `macro-actions.json` подхватываются без перезапуска, а при уходе ПК в сон смартфон гасит экран (`KEYCODE_SLEEP`) и просыпается вместе с компьютером.
 
-Вкладка «Медиа» работает через SMTC и CoreAudio: выводит обложку, трек, интерактивную полосу перемотки, кнопки управления плеером, время и реальный заряд/температуру батареи телефона по ADB. Внутри открывается микшер с громкостью и mute для каждого запущенного окна Windows. Скрипт [pc-deck-yt.user.js](SensorServer/pc-deck-yt.user.js) для Violentmonkey или Tampermonkey добавляет отдельный ползунок громкости только для вкладки YouTube / YT Music и кнопки лайка и дизлайка.
+## Требования и запуск
 
-Макропад вмещает 18 частых кнопок на первом экране и прокручивается дальше к ссылкам, запуску Android-приложений на самом телефоне (`kind: "adb_app"`), записи монитора через FFmpeg NVENC, системному mute микрофона, скриншотам и выключению монитора. Изменения в `macro-actions.json` применяются на лету без перезапуска сервера. При уходе ПК в сон телефон автоматически гасит экран (`KEYCODE_SLEEP`), а при пробуждении возвращается в полноэкранный kiosk-режим.
+Нужны Windows 10/11 x64, .NET Framework 4.x, права администратора для сенсоров и ETW PresentMon, Android с отладкой по USB и [Webview Kiosk](https://github.com/nktnet1/webview-kiosk) для полноэкранного режима.
 
-## Требования
+1. Скачайте и распакуйте в рабочую папку [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases), `PresentMon-*-x64.exe` как `LibreHardwareMonitor\PresentMon.exe` ([PresentMon](https://github.com/GameTechDev/PresentMon/releases)), [Android Platform Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools) и при необходимости [Qalculate!](https://github.com/Qalculate/qalculate-qt/releases) / [FFmpeg](https://github.com/BtbN/FFmpeg-Builds).
+2. Поправьте пути в `startup\` и `SensorServer\SensorServer.cs` (по умолчанию там раскладка автора `E:\Android\...`), запустите `startup\elevate.cmd` (создаст задачу планировщика `"PC Monitor Sensors"`), соберите сервер через `startup\rebuild.cmd` и включите `startup\start-watchdog.vbs`.
+3. На телефоне установите Webview Kiosk, выдайте разрешение `adb shell pm grant uk.nktnet.webviewkiosk android.permission.ACCESS_LOCAL_NETWORK` (на новых версиях Android) и импортируйте `apk/kiosk-settings.json` (или откройте `http://127.0.0.1:8090/` и нажмите **Lock**).
 
-- **ПК:** Windows 10 или 11 x64, .NET Framework 4.x (встроен в систему), права администратора для датчиков и ETW PresentMon.
-- **Телефон:** Android с включённой отладкой по USB и Chromium WebView (для полноэкранного режима без рамок используется [Webview Kiosk](https://github.com/nktnet1/webview-kiosk)).
-- **Зависимости:** Android Platform Tools (`adb`), [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), [PresentMon](https://github.com/GameTechDev/PresentMon). По желанию: [Qalculate!](https://github.com/Qalculate/qalculate-qt), [FFmpeg](https://github.com/BtbN/FFmpeg-Builds), [GeoGebra](https://github.com/geogebra/geogebra).
+Проверка на ПК: `http://127.0.0.1:8090/` и `http://127.0.0.1:8090/data.json`.
 
-> [!NOTE]
-> Скрипты в `startup/` и пути внутри `SensorServer.cs` рассчитаны на раскладку автора (`E:\Android\...`). Если складываете проект в другую папку (например, `C:\pc-deck`), поправьте пути `$adb`, `$server`, `$dir` и константы `AdbExe` / `_outDir` под себя.
-
-## Структура репозитория
+<details>
+<summary>Структура файлов и типы кнопок macro-actions.json</summary>
 
 ```text
 SensorServer/
-  SensorServer.cs       C#-сервер (датчики, CoreAudio, SMTC, PresentMon, HTTP API)
-  index.html            главный интерфейс SensorPanel (Обзор, Медиа, Железо, Диски, Процессы)
-  macro.html            режим макропада
-  macro-actions.json    раскладка кнопок макропада
-  pc-deck-yt.user.js    пользовательский скрипт для громкости и лайков YouTube / YT Music
-  manifest.json, sw.js  PWA-манифест и service worker
-startup/
-  elevate.cmd, .ps1     создание задачи планировщика с повышенными правами
-  rebuild.cmd           сборка SensorServer.exe через csc.exe и перезапуск задачи
-  watchdog.ps1, .vbs    автопроброс adb reverse tcp:8090 и контроль процесса
-apk/
-  kiosk-settings.json   пресет настроек для Webview Kiosk
-assets/                 баннер, скриншот интерфейса
+  SensorServer.cs       C#-сервер (датчики, CoreAudio, SMTC, PresentMon, HTTP)
+  index.html            SensorPanel UI
+  macro.html            макропад
+  macro-actions.json    конфигурация кнопок
+  pc-deck-yt.user.js    мост громкости и лайков YouTube / YT Music
+  manifest.json, sw.js  PWA
+startup/                elevate.cmd/.ps1, rebuild.cmd, watchdog.ps1/.vbs
+apk/kiosk-settings.json пресет Webview Kiosk
+assets/                 баннер и скриншот
 ```
 
-## Быстрый старт
-
-1. **Подготовьте папки на ПК** (внешние бинарники в git не хранятся):
-   - Распакуйте релиз [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases) в рабочую папку `LibreHardwareMonitor\`.
-   - Положите `PresentMon-*-x64.exe` из [PresentMon Releases](https://github.com/GameTechDev/PresentMon/releases) как `LibreHardwareMonitor\PresentMon.exe`.
-   - При необходимости распакуйте портативный [Qalculate!](https://github.com/Qalculate/qalculate-qt/releases) в `Qalculate\qalculate\qalculate-qt.exe`.
-   - Установите [Android Platform Tools (`adb`)](https://developer.android.com/tools/releases/platform-tools).
-
-2. **Соберите и запустите сервер на Windows:**
-   - Проверьте пути в `startup\` и `SensorServer\SensorServer.cs`.
-   - Запустите `startup\elevate.cmd`, чтобы создать задачу планировщика `"PC Monitor Sensors"` с правами администратора.
-   - Выполните `startup\rebuild.cmd` для компиляции `SensorServer.exe`.
-   - Запустите `startup\start-watchdog.vbs`: он следит за сервером и пробрасывает `adb reverse tcp:8090 tcp:8090` при подключении телефона.
-
-3. **Настройте телефон:**
-   - Включите отладку по USB (по желанию отключите гашение экрана на зарядке: `adb shell settings put global stay_on_while_plugged_in 7`).
-   - Установите APK [Webview Kiosk](https://github.com/nktnet1/webview-kiosk/releases).
-   - На новых версиях Android разрешите локальную сеть: `adb shell pm grant uk.nktnet.webviewkiosk android.permission.ACCESS_LOCAL_NETWORK`.
-   - Импортируйте `apk/kiosk-settings.json` в **Webview Kiosk → Settings → Import** или откройте `http://127.0.0.1:8090/` и нажмите **Lock**.
-
-Проверка на ПК в браузере: `http://127.0.0.1:8090/`, сырые метрики: `http://127.0.0.1:8090/data.json`.
-
-## Настройка кнопок макропада
-
-В `SensorServer/macro-actions.json` поддерживаются такие типы действий:
-
-| Тип `kind` | Что делает | Пример значения |
+| `kind` | Действие | Пример |
 |---|---|---|
-| `key` | Нажимает сочетание клавиш | `"Win+Shift+S"`, `"MediaPlayPause"`, `"F13"` |
-| `run` | Запускает программу или системный URI | `"taskmgr.exe"`, `"ms-settings:apps-volume"` |
-| `cmd` | Выполняет скрытую консольную команду | команда Windows без окна |
-| `vol` / `mic` | Регулирует громкость и mute микрофона через CoreAudio | шаг громкости или mute |
-| `adb_app` | Открывает приложение на самом смартфоне по ADB | `"all.in.one.calculator"`, `"com.microblink.photomath"` |
-| `monoff` | Гасит монитор ПК через `SC_MONITORPOWER` без ухода в сон | без параметров |
-| `screenshot` / `lock` / `sleep` | Скриншот, блокировка или сон Windows | без параметров |
+| `key` | Сочетание клавиш | `"Win+Shift+S"`, `"MediaPlayPause"`, `"F13"` |
+| `run` | Запуск программы или URI | `"taskmgr.exe"`, `"ms-settings:apps-volume"` |
+| `cmd` | Скрытая команда Windows | CLI-утилита |
+| `vol` / `mic` | Громкость и mute микрофона | CoreAudio |
+| `adb_app` | Запуск приложения на телефоне | `"all.in.one.calculator"`, `"com.microblink.photomath"` |
+| `monoff` | Выключить монитор (`SC_MONITORPOWER`) | без параметров |
+| `screenshot` / `lock` / `sleep` | Скриншот, блокировка, сон ПК | без параметров |
 
-## Благодарности и внешние компоненты
+</details>
 
-Проект объединяет готовые open-source инструменты и UX-идеи других проектов с GitHub:
+## Внешние компоненты и лицензия
 
-| Компонент | Репозиторий | Лицензия | Назначение |
-|---|---|---|---|
-| **LibreHardwareMonitorLib** | [LibreHardwareMonitor/LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) | MPL-2.0 | Аппаратные сенсоры CPU, GPU, RAM, SuperIO, NVMe/SATA и сети |
-| **Intel PresentMon** | [GameTechDev/PresentMon](https://github.com/GameTechDev/PresentMon) | MIT | ETW-захват кадров, FPS, `1%`/`0.1% Low` и время кадра |
-| **Webview Kiosk** | [nktnet1/webview-kiosk](https://github.com/nktnet1/webview-kiosk) | AGPL-3.0 | Полноэкранный Android-клиент без системных рамок |
-| **GeoGebra Classic 5** | [geogebra/geogebra](https://github.com/geogebra/geogebra) | GPL / Freeware | Ввод формул, 2D/3D-графики и символьная алгебра |
-| **Qalculate!** | [Qalculate/qalculate-qt](https://github.com/Qalculate/qalculate-qt) | GPL-2.0+ | Калькулятор с формулами, валютами и единицами измерения |
-| **FFmpeg** | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | GPL-3.0 | Захват экрана (`gdigrab` + `h264_nvenc`) с макропада |
+Используются [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0), [Intel PresentMon](https://github.com/GameTechDev/PresentMon) (MIT), [Webview Kiosk](https://github.com/nktnet1/webview-kiosk) (AGPL-3.0), [GeoGebra Classic 5](https://github.com/geogebra/geogebra) (GPL/Freeware), [Qalculate!](https://github.com/Qalculate/qalculate-qt) (GPL-2.0+) и [FFmpeg](https://github.com/BtbN/FFmpeg-Builds) (GPL-3.0). Идеи интерфейса взяты из [SpareScreen](https://github.com/gustacassel/SpareScreen), [MoBro](https://github.com/ModBros), [InfoPanel](https://github.com/habibrehmansg/infopanel), [TilePad](https://github.com/TilePad/tilepad-desktop), [DroidDeck](https://github.com/ggfto/DroidDeck) и [Hardware-status-on-mobile](https://github.com/CrisWorking/Hardware-status-on-mobile).
 
-Идеи раскладки и функций: [SpareScreen](https://github.com/gustacassel/SpareScreen) (таблица процессов и веб-телеметрия), [MoBro](https://github.com/ModBros) и [InfoPanel](https://github.com/habibrehmansg/infopanel) (переключаемые режимы обзора), [TilePad](https://github.com/TilePad/tilepad-desktop) и [DroidDeck](https://github.com/ggfto/DroidDeck) (StreamDeck по USB), [Hardware-status-on-mobile](https://github.com/CrisWorking/Hardware-status-on-mobile) и [LibreHardwareMonitor-custom-web-templates](https://github.com/jarekmachaj/LibreHardwareMonitor-custom-web-templates).
-
-## Лицензия и поддержка
-
-Код проекта распространяется под лицензией **MIT** (см. [LICENSE](LICENSE)). Сторонние компоненты сохраняют свои лицензии.
-
-Участие в проекте описано в [CONTRIBUTING.md](CONTRIBUTING.md), политика безопасности в [SECURITY.md](SECURITY.md). Вопросы и ошибки: [GitHub Issues](https://github.com/Faferer/android-pc-deck/issues). Поддержать: [Boosty](https://boosty.to/faferer).
+Код проекта под лицензией **MIT** ([LICENSE](LICENSE)), правила участия в [CONTRIBUTING.md](CONTRIBUTING.md), безопасность в [SECURITY.md](SECURITY.md).
