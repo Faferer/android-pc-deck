@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme-banner.svg" alt="Android PC Deck — мониторинг ПК и макропад по USB" width="100%">
+  <img src="assets/readme-banner.png" alt="Android PC Deck — мониторинг ПК и макропад по USB" width="100%">
 </p>
 
 <p align="center"><strong>Превращает старый Android-смартфон в полноэкранную SensorPanel и StreamDeck / Макропад по обычному USB-кабелю через ADB.</strong></p>
@@ -74,7 +74,7 @@
 - `SensorServer/` — исходный код C#-сервера (`SensorServer.cs`), веб-интерфейс (`index.html`, `macro.html`), PWA-манифест (`manifest.json`, `sw.js`, `icon.svg`) и дефолтный конфиг кнопок (`macro-actions.json`).
 - `startup/` — скрипты сборки, запуска с повышенными правами (нужны LHM и PresentMon) и USB-watchdog (`rebuild.cmd`, `elevate.cmd`, `elevate.ps1`, `watchdog.ps1`, `start-watchdog.vbs`).
 - `apk/kiosk-settings.json` — готовый JSON-пресет настроек для **Webview Kiosk** (тёмная тема, скрытая адресная строка, `ALWAYS_ON` immersive, ландшафт `ROTATION_90`, `keep_screen_on`, вибрация).
-- `assets/readme-banner.svg` — баннер для README.
+- `assets/readme-banner.png` — баннер для README.
 
 ## Быстрый старт
 
