@@ -1,7 +1,7 @@
 $exe = 'E:\Android\tools\LibreHardwareMonitor\SensorServer.exe'
 $task = 'PC Monitor Sensors'
 
-schtasks /create /tn $task /tr "`"$exe`"" /sc onlogon /rl highest /f | Out-Null
+schtasks /create /tn $task /tr "`"`"$exe`"`"" /sc onlogon /rl highest /f | Out-Null
 Start-Sleep -Seconds 1
 Stop-Process -Name SensorServer -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 1
@@ -22,8 +22,10 @@ if ($p) {
     } catch { }
 }
 
+$null = schtasks /query /tn $task 2>$null
+$taskExists = ($LASTEXITCODE -eq 0)
 $log = @(
-    "task_created=" + ((schtasks /query /tn $task 2>$null | Out-Null; $LASTEXITCODE -eq 0))
+    "task_created=" + $taskExists
     "server_http=" + $ok
     "pid=" + ($(if ($p) { $p.Id } else { 0 }))
 ) -join "`n"

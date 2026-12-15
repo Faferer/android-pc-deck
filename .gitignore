@@ -15,4 +15,4 @@ startup/.building
 *.zip
 *.apk
 *.png
-!assets/readme-banner.png
+!assets/*.png
